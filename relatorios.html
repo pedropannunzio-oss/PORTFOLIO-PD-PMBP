@@ -1,0 +1,953 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Relat&#243;rios &#8212; Revis&#227;o do Plano Diretor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Raleway:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --blue-dark:  #01305a;
+    --blue:       #0175bc;
+    --blue-light: #0190e8;
+    --accent:     #FFEF00;
+    --accent2:    #ffe44d;
+    --text:       #ffffff;
+    --muted:      #a8cce8;
+    --border:     rgba(255,255,255,0.10);
+    --card-bg:    rgba(1,48,90,0.72);
+    --card-hover: rgba(1,117,188,0.55);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+    width: 100%; min-height: 100%;
+    font-family: 'Raleway',sans-serif;
+    background: var(--blue-dark);
+    color: var(--text);
+    overflow-x: hidden;
+}
+
+.bg-layer {
+    position: fixed; inset: 0; z-index: 0;
+    background:
+        radial-gradient(ellipse 120% 80% at 70% 20%, rgba(1,144,232,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 80% 60% at 10% 80%, rgba(255,239,0,0.07) 0%, transparent 50%),
+        linear-gradient(160deg, #01305a 0%, #012448 60%, #010e1e 100%);
+}
+.bg-grid {
+    position: fixed; inset: 0; z-index: 0;
+    background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+}
+.bg-map-lines {
+    position: fixed; inset: 0; z-index: 0;
+    opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cpath d='M0 200 Q100 150 200 200 T400 200' stroke='%23fff' fill='none' stroke-width='1'/%3E%3Cpath d='M0 150 Q100 100 200 150 T400 150' stroke='%23fff' fill='none' stroke-width='0.5'/%3E%3Cpath d='M0 250 Q100 200 200 250 T400 250' stroke='%23fff' fill='none' stroke-width='0.5'/%3E%3Ccircle cx='200' cy='200' r='80' stroke='%23fff' fill='none' stroke-width='0.5'/%3E%3Ccircle cx='200' cy='200' r='140' stroke='%23fff' fill='none' stroke-width='0.3'/%3E%3Cline x1='0' y1='0' x2='400' y2='400' stroke='%23fff' stroke-width='0.3'/%3E%3Cline x1='400' y1='0' x2='0' y2='400' stroke='%23fff' stroke-width='0.3'/%3E%3C/svg%3E");
+    background-size: 400px 400px;
+    pointer-events: none;
+}
+
+.wrapper {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ── HEADER ───────────────────────────────────────── */
+header {
+    padding: 22px 48px 18px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+    animation: fadeDown 0.7s ease both;
+}
+.logo-wrap {
+    display: flex; align-items: center; gap: 14px;
+    text-decoration: none; color: inherit;
+}
+.logo-mark {
+    width: 44px; height: 44px;
+    background: var(--blue);
+    border: 2px solid var(--accent);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Outfit',sans-serif;
+    font-size: 18px; font-weight: 800;
+    color: var(--accent);
+    flex-shrink: 0;
+    box-shadow: 0 0 24px rgba(255,239,0,0.2);
+}
+.logo-text h1 {
+    font-family: 'Outfit',sans-serif;
+    font-size: 13px; font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text);
+}
+.logo-text p {
+    font-size: 11px; color: var(--muted);
+    font-weight: 300; letter-spacing: 0.04em;
+}
+.header-sep { flex: 1; }
+.header-tag {
+    font-family: 'Outfit',sans-serif;
+    font-size: 10px; font-weight: 600;
+    color: var(--accent);
+    border: 1px solid rgba(255,239,0,0.35);
+    border-radius: 20px;
+    padding: 4px 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    flex-shrink: 0;
+}
+
+/* ── HERO ─────────────────────────────────────────── */
+.hero {
+    padding: 56px 48px 40px;
+    max-width: 760px;
+    animation: fadeUp 0.8s 0.15s ease both;
+}
+.hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11px; font-weight: 500;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+}
+.hero-eyebrow::before {
+    content: '';
+    display: block; width: 24px; height: 2px;
+    background: var(--accent);
+    border-radius: 1px;
+}
+.hero h2 {
+    font-family: 'Raleway',sans-serif;
+    font-size: clamp(26px, 3.8vw, 44px);
+    font-weight: 900;
+    line-height: 1.15;
+    color: var(--text);
+    margin-bottom: 16px;
+    letter-spacing: -0.01em;
+}
+.hero h2 em { font-style: normal; color: var(--accent); }
+.hero p {
+    font-size: 14px; color: var(--muted);
+    line-height: 1.7; max-width: 560px;
+}
+.hero .btn { margin-top: 26px; }
+
+/* ── STATS BAR ────────────────────────────────────── */
+.stats-bar {
+    display: flex; gap: 32px; flex-wrap: wrap;
+    padding: 0 48px 44px;
+    animation: fadeUp 0.8s 0.25s ease both;
+}
+.stat { display: flex; flex-direction: column; gap: 2px; }
+.stat-num {
+    font-family: 'Raleway',sans-serif;
+    font-size: 22px; font-weight: 900;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+}
+.stat-label {
+    font-size: 10px; color: var(--muted);
+    letter-spacing: 0.06em; text-transform: uppercase;
+}
+
+.divider {
+    margin: 0 48px;
+    border: none;
+    border-top: 1px solid var(--border);
+}
+
+/* ── SECTION TITLE ───────────────────────────────── */
+.section-head {
+    padding: 44px 48px 22px;
+    display: flex; align-items: baseline; gap: 16px;
+}
+.section-head h3 {
+    font-family: 'Outfit',sans-serif;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted);
+}
+.section-head .line { flex: 1; height: 1px; background: var(--border); }
+.section-head .count { font-size: 11px; color: var(--muted); }
+
+/* ── CARDS GRID ──────────────────────────────────── */
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    padding: 0 48px 48px;
+}
+
+.map-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 24px 24px;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+    display: flex; flex-direction: column; gap: 12px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    backdrop-filter: blur(8px);
+    animation: fadeUp 0.7s ease both;
+    flex: 1;
+}
+.map-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(1,117,188,0.15) 0%, transparent 60%);
+    opacity: 0; transition: opacity 0.2s;
+    pointer-events: none;
+}
+.map-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255,239,0,0.45);
+    box-shadow: 0 16px 48px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,239,0,0.1);
+    background: var(--card-hover);
+}
+.map-card:hover::before { opacity: 1; }
+
+.card-stripe {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 16px 16px 0 0;
+}
+.card-icon-wrap {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+.card-header {
+    display: flex; align-items: flex-start;
+    justify-content: space-between; gap: 8px;
+}
+.card-badge {
+    font-size: 9px; font-weight: 600;
+    font-family: 'Outfit',sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-radius: 4px;
+    padding: 3px 7px;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+.card-title {
+    font-family: 'Raleway',sans-serif;
+    font-size: 15px; font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+}
+.card-subtitle {
+    font-size: 11px; color: var(--muted);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+.card-desc {
+    font-size: 12px; color: var(--muted);
+    line-height: 1.65; flex: 1;
+}
+.card-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.tag-pill {
+    font-size: 10px;
+    color: rgba(168,204,232,0.8);
+    background: rgba(1,117,188,0.2);
+    border: 1px solid rgba(1,117,188,0.3);
+    border-radius: 20px;
+    padding: 2px 9px;
+}
+.card-footer {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+}
+.card-source { font-size: 10px; color: var(--muted); font-weight: 300; }
+.card-arrow {
+    width: 28px; height: 28px;
+    background: rgba(255,239,0,0.1);
+    border: 1px solid rgba(255,239,0,0.3);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; color: var(--accent);
+    transition: all 0.15s;
+}
+.map-card:hover .card-arrow {
+    background: var(--accent);
+    color: var(--blue-dark);
+    border-color: var(--accent);
+}
+.map-card.soon { opacity: 0.5; cursor: default; pointer-events: none; }
+.map-card.soon:hover { transform: none; }
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-12px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ════════ NOVO: componentes do site de revisao ════════ */
+
+/* ── acessibilidade: atalhos de teclado ───────────── */
+.skip {
+    position: absolute; left: -9999px;
+    font-family: 'Outfit',sans-serif; font-size: 11px; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase;
+}
+.skip:focus {
+    position: fixed; left: 10px; top: 10px; z-index: 999;
+    background: var(--accent); color: var(--blue-dark);
+    padding: 10px 16px; border-radius: 8px; text-decoration: none;
+}
+
+/* ── menu ─────────────────────────────────────────── */
+.nav { display: flex; gap: 2px; flex-wrap: wrap; }
+.nav a {
+    font-family: 'Outfit',sans-serif;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted); text-decoration: none;
+    padding: 8px 13px; border-radius: 8px;
+    border: 1px solid transparent;
+    transition: color 0.15s, background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+}
+.nav a:hover { color: var(--accent); background: rgba(255,239,0,0.08); }
+.nav a.on {
+    color: var(--accent);
+    background: rgba(255,239,0,0.12);
+    border-color: rgba(255,239,0,0.3);
+}
+
+/* ── botoes ───────────────────────────────────────── */
+.btn {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-family: 'Outfit',sans-serif;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 13px 22px; border-radius: 10px;
+    text-decoration: none; cursor: pointer;
+    border: 1px solid transparent;
+    transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.15s;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn-p { background: var(--accent); color: var(--blue-dark); }
+.btn-p:hover { background: var(--accent2); }
+.btn-s { color: var(--accent); border-color: rgba(255,239,0,0.35); }
+.btn-s:hover { background: rgba(255,239,0,0.1); border-color: var(--accent); }
+
+/* ── faixa de etapas ──────────────────────────────── */
+.etapas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+    padding: 0 48px 48px;
+}
+.etapa {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    background: var(--card-bg);
+    display: flex; flex-direction: column; gap: 6px;
+}
+.etapa.on {
+    border-color: rgba(255,239,0,0.45);
+    background: var(--card-hover);
+    box-shadow: 0 0 0 1px rgba(255,239,0,0.1);
+}
+.etapa .n {
+    font-family: 'Outfit',sans-serif;
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted);
+}
+.etapa.on .n { color: var(--accent); }
+.etapa .t {
+    font-family: 'Raleway',sans-serif;
+    font-size: 14px; font-weight: 700; line-height: 1.3;
+}
+.etapa .s { font-size: 11px; color: var(--muted); line-height: 1.6; }
+.etapa .agora {
+    font-family: 'Outfit',sans-serif;
+    font-size: 9px; font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--blue-dark);
+    background: var(--accent); border-radius: 4px;
+    padding: 2px 7px; align-self: flex-start; margin-top: 2px;
+}
+
+/* ── bloco de chamada ─────────────────────────────── */
+.chamada {
+    margin: 0 48px 16px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 26px 30px;
+    background: var(--card-bg);
+    display: flex; align-items: center; gap: 28px; flex-wrap: wrap;
+    backdrop-filter: blur(8px);
+}
+.chamada .tx { flex: 1; min-width: 240px; }
+.chamada h4 {
+    font-family: 'Outfit',sans-serif;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--accent);
+}
+.chamada p {
+    font-size: 13px; color: var(--muted);
+    line-height: 1.7; margin-top: 7px;
+}
+
+/* ── achados em numero ────────────────────────────── */
+.nums {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+    gap: 16px;
+    padding: 0 48px 48px;
+}
+.num {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    background: var(--card-bg);
+    text-decoration: none; color: inherit;
+    display: flex; flex-direction: column; gap: 6px;
+    transition: border-color 0.15s, background 0.15s, transform 0.15s;
+}
+.num:hover {
+    border-color: rgba(255,239,0,0.4);
+    background: var(--card-hover);
+    transform: translateY(-3px);
+}
+.num .v {
+    font-family: 'Raleway',sans-serif;
+    font-size: 28px; font-weight: 900;
+    color: var(--accent); letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+}
+.num .l { font-size: 12px; color: var(--muted); line-height: 1.6; flex: 1; }
+.num .go {
+    font-family: 'Outfit',sans-serif;
+    font-size: 9px; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--accent); margin-top: 6px;
+}
+
+/* ── perguntas e respostas ────────────────────────── */
+.qa {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 16px;
+    padding: 0 48px 48px;
+}
+.qa > a, .qa > div {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    background: var(--card-bg);
+    text-decoration: none; color: inherit;
+    display: flex; flex-direction: column; gap: 8px;
+    transition: border-color 0.15s, background 0.15s;
+}
+.qa > a:hover { border-color: rgba(255,239,0,0.4); background: var(--card-hover); }
+.qa .p {
+    font-family: 'Raleway',sans-serif;
+    font-size: 16px; font-weight: 700; line-height: 1.35;
+}
+.qa .r { font-size: 12px; color: var(--muted); line-height: 1.65; }
+
+/* ── eixo do acervo ───────────────────────────────── */
+.eixo-head {
+    padding: 34px 48px 14px;
+    display: flex; align-items: baseline; gap: 14px;
+}
+.eixo-head h4 {
+    font-family: 'Outfit',sans-serif;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--accent);
+}
+.eixo-head .line { flex: 1; height: 1px; background: var(--border); }
+.eixo-head .count { font-size: 11px; color: var(--muted); }
+
+/* ── card com relatorio por baixo ─────────────────── */
+.card-slot { display: flex; flex-direction: column; animation: fadeUp 0.7s ease both; }
+.card-slot:nth-child(1) { animation-delay: 0.04s; }
+.card-slot:nth-child(2) { animation-delay: 0.10s; }
+.card-slot:nth-child(3) { animation-delay: 0.16s; }
+.card-slot:nth-child(4) { animation-delay: 0.22s; }
+.card-slot:nth-child(5) { animation-delay: 0.28s; }
+.card-rel {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin-top: 9px; padding: 0 2px;
+}
+.card-rel a, .card-rel span {
+    font-size: 10px; color: var(--muted);
+    text-decoration: none;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 5px 10px;
+    transition: color 0.15s, border-color 0.15s;
+}
+.card-rel a:hover { color: var(--accent); border-color: rgba(255,239,0,0.35); }
+.card-rel span { opacity: 0.45; }
+
+/* ── abas ─────────────────────────────────────────── */
+.abas {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    padding: 0 48px 26px;
+}
+.aba {
+    font-family: 'Outfit',sans-serif;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 11px 18px; border-radius: 10px;
+    border: 1px solid var(--border);
+    color: var(--muted); background: transparent;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.aba:hover:not(.on) { color: var(--text); border-color: rgba(255,255,255,0.25); }
+.aba.on {
+    color: var(--accent);
+    border-color: rgba(255,239,0,0.4);
+    background: rgba(255,239,0,0.1);
+}
+.painel-aba { display: none; }
+.painel-aba.on { display: block; }
+
+/* ── item de relatorio ────────────────────────────── */
+.rel-intro { padding: 0 48px 22px; max-width: 760px; }
+.rel-intro h3 {
+    font-family: 'Raleway',sans-serif;
+    font-size: 20px; font-weight: 800; margin-bottom: 10px;
+}
+.rel-intro p { font-size: 13px; color: var(--muted); line-height: 1.75; }
+.rel-list {
+    padding: 0 48px 48px;
+    display: flex; flex-direction: column; gap: 11px;
+}
+.rel-item {
+    display: flex; gap: 18px; align-items: center; flex-wrap: wrap;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 15px 20px;
+    background: var(--card-bg);
+    transition: border-color 0.15s;
+}
+.rel-item:hover { border-color: rgba(255,239,0,0.3); }
+.rel-capa {
+    width: 54px; height: 54px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+.rel-tx { flex: 1; min-width: 210px; }
+.rel-tx .t {
+    font-family: 'Raleway',sans-serif;
+    font-size: 14px; font-weight: 700; line-height: 1.35;
+}
+.rel-tx .s { font-size: 11px; color: var(--muted); margin-top: 3px; }
+.rel-dl { display: flex; gap: 7px; flex-wrap: wrap; }
+.rel-dl a {
+    font-family: 'Outfit',sans-serif;
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--muted); text-decoration: none;
+    border: 1px solid var(--border);
+    border-radius: 7px; padding: 7px 11px;
+    transition: color 0.15s, border-color 0.15s, background 0.15s;
+    white-space: nowrap;
+}
+.rel-dl a:hover {
+    color: var(--accent);
+    border-color: rgba(255,239,0,0.35);
+    background: rgba(255,239,0,0.07);
+}
+.rel-vazio {
+    padding: 34px 48px 60px;
+    font-size: 13px; color: var(--muted); line-height: 1.8;
+    max-width: 640px;
+}
+
+/* ── prosa ────────────────────────────────────────── */
+.prosa { padding: 0 48px 48px; max-width: 780px; }
+.prosa p { font-size: 14px; line-height: 1.85; margin-bottom: 16px; }
+.prosa h4 {
+    font-family: 'Outfit',sans-serif;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--accent);
+    margin: 36px 0 16px;
+}
+.prosa ul { margin: 0 0 18px 20px; }
+.prosa li { font-size: 14px; line-height: 1.8; margin-bottom: 9px; }
+.prosa a { color: var(--accent); }
+
+/* ── linha do tempo ───────────────────────────────── */
+.tl { border-left: 2px solid var(--border); margin: 6px 0 20px 7px; padding-left: 24px; }
+.tl .ev { margin-bottom: 20px; position: relative; }
+.tl .ev::before {
+    content: '';
+    position: absolute; left: -31px; top: 6px;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px rgba(255,239,0,0.15);
+}
+.tl .ano {
+    font-family: 'Outfit',sans-serif;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.08em; color: var(--accent);
+}
+.tl .tt { font-size: 14px; font-weight: 700; margin-top: 2px; }
+.tl .ds { font-size: 12px; color: var(--muted); line-height: 1.7; margin-top: 3px; }
+
+/* ── tabela ───────────────────────────────────────── */
+.tb { width: 100%; border-collapse: collapse; font-size: 12px; }
+.tb th {
+    font-family: 'Outfit',sans-serif;
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted); text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+}
+.tb td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+.tb td.n { text-align: right; color: var(--muted); }
+.tb tr:hover td { background: rgba(255,255,255,0.03); }
+.tb a { color: var(--accent); text-decoration: none; }
+.tb a:hover { text-decoration: underline; }
+.tb-wrap { padding: 0 48px 48px; overflow-x: auto; }
+
+/* ── bloco provisorio ─────────────────────────────── */
+.pend {
+    border-left: 2px dashed rgba(255,239,0,0.4);
+    padding-left: 18px;
+    margin-bottom: 8px;
+}
+.pend::before {
+    content: attr(data-pend);
+    display: block;
+    font-family: 'Outfit',sans-serif;
+    font-size: 9px; font-weight: 700;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: rgba(255,239,0,0.7);
+    margin-bottom: 10px;
+}
+.pend p, .pend li { color: rgba(255,255,255,0.62); }
+.etapa .pend { border-left: none; padding-left: 0; margin: 0; }
+.etapa .pend::before { margin-bottom: 4px; }
+
+/* ── RODAPE ───────────────────────────────────────── */
+.foot {
+    margin-top: auto;
+    border-top: 1px solid var(--border);
+    padding: 40px 48px 0;
+}
+.foot-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 34px;
+}
+.foot-col h5 {
+    font-family: 'Outfit',sans-serif;
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 13px;
+}
+.foot-col a, .foot-col p {
+    display: block;
+    font-size: 11px; color: var(--muted);
+    text-decoration: none; line-height: 2.1;
+}
+.foot-col a:hover { color: var(--accent); }
+.foot-bar {
+    margin-top: 32px;
+    padding: 16px 0 26px;
+    border-top: 1px solid var(--border);
+    display: flex; gap: 16px; flex-wrap: wrap;
+    font-size: 10px; color: var(--muted);
+    letter-spacing: 0.04em;
+}
+.foot-bar .sep { flex: 1; }
+.foot-bar a { color: var(--muted); text-decoration: none; }
+.foot-bar a:hover { color: var(--accent); }
+
+/* ── RESPONSIVO ───────────────────────────────────── */
+@media (max-width: 760px) {
+    header { padding-left: 20px; padding-right: 20px; }
+    .nav { width: 100%; }
+    .header-sep { display: none; }
+}
+@media (max-width: 640px) {
+    .hero, .stats-bar, .divider, .section-head, .cards-grid,
+    .etapas, .nums, .qa, .eixo-head, .abas, .rel-list, .rel-intro,
+    .rel-vazio, .prosa, .tb-wrap, .foot {
+        padding-left: 20px; padding-right: 20px;
+    }
+    .chamada { margin-left: 20px; margin-right: 20px; padding: 22px; }
+    .hero { padding-top: 36px; }
+    .stats-bar { gap: 20px; }
+    .cards-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#conteudo">Ir para o conte&#250;do</a>
+<a class="skip" href="#menu">Ir para o menu</a>
+<a class="skip" href="#rodape">Ir para o rodap&#233;</a>
+
+<div class="bg-layer"></div>
+<div class="bg-grid"></div>
+<div class="bg-map-lines"></div>
+
+<div class="wrapper">
+
+    <header>
+        <a class="logo-wrap" href="index.html">
+            <div class="logo-mark">BP</div>
+            <div class="logo-text">
+                <h1>Revis&#227;o do Plano Diretor</h1>
+                <p>Bragan&#231;a Paulista &#183; Secretaria Municipal de Planejamento</p>
+            </div>
+        </a>
+        <div class="header-sep"></div>
+        <nav class="nav" id="menu"><a href="o-que-e.html">O que &#233;?</a><a href="a-revisao.html">A revis&#227;o</a><a href="mapas.html">Mapas</a><a href="relatorios.html" class="on">Relat&#243;rios</a><a href="participe.html">Participe</a><a href="dados.html">Dados abertos</a></nav>
+        <span class="header-tag">Produtos</span>
+    </header>
+
+    <main id="conteudo">
+    <div class="hero">
+        <span class="hero-eyebrow">Produtos da revis&#227;o</span>
+        <h2><em>Relat&#243;rios</em> t&#233;cnicos</h2>
+        <p>Os relat&#243;rios de leitura e diagn&#243;stico produzidos em cada etapa da revis&#227;o, com metodologia, fontes e interpreta&#231;&#227;o dos dados.</p>
+        
+    </div>
+    <div class="abas">
+        <button class="aba on" data-aba="0" onclick="aba(0)">Etapa 01</button>
+        <button class="aba" data-aba="1" onclick="aba(1)">Etapa 02</button>
+        <button class="aba" data-aba="2" onclick="aba(2)">Etapa 03</button>
+        <button class="aba" data-aba="3" onclick="aba(3)">Etapa 04</button>
+    </div>
+    <div class="painel-aba on" id="pa0">
+    <div class="rel-intro">
+        <h3>Leitura T&#233;cnica Socioterritorial</h3>
+        <p>Levantamento e sistematiza&#231;&#227;o das bases territoriais, sociais e urban&#237;sticas do munic&#237;pio. Cada relat&#243;rio acompanha um mapa interativo e descreve as fontes, o m&#233;todo de tratamento dos dados e o que eles mostram sobre Bragan&#231;a Paulista.</p>
+    </div>
+    <div class="rel-list">
+        <div class="rel-item">
+            <div class="rel-capa" style="background: linear-gradient(90deg, #3db87a, #0b803f);;">🏘️</div>
+            <div class="rel-tx">
+                <div class="t">Censo 2022</div>
+                <div class="s">Dados Demográficos &#183; Popula&#231;&#227;o e condi&#231;&#245;es de vida</div>
+            </div>
+            <div class="rel-dl"><a href="../3_RELATORIOS/Censo2022_Relatorio_e_Diagnostico.docx">.docx</a><a href="../3_RELATORIOS/Censo2022_Relatorio_e_Diagnostico.pdf">PDF</a><a href="censo2022/index.html">Abrir o mapa</a></div>
+        </div>
+        <div class="rel-item">
+            <div class="rel-capa" style="background: linear-gradient(90deg, rgba(43,131,186,1), rgba(215,25,28,1));;">🏘️</div>
+            <div class="rel-tx">
+                <div class="t">Densidade Demográfica</div>
+                <div class="s">Distribuição Territorial &#183; Popula&#231;&#227;o e condi&#231;&#245;es de vida</div>
+            </div>
+            <div class="rel-dl"><a href="../3_RELATORIOS/Mapa10_Densidade_Relatorio_e_Diagnostico.docx">.docx</a><a href="../3_RELATORIOS/Mapa10_Densidade_Relatorio_e_Diagnostico.pdf">PDF</a><a href="densidade/index.html">Abrir o mapa</a></div>
+        </div>
+        <div class="rel-item">
+            <div class="rel-capa" style="background: linear-gradient(90deg, #7c3aed, #f0f921);;">💰</div>
+            <div class="rel-tx">
+                <div class="t">Renda Média dos Responsáveis</div>
+                <div class="s">Renda e Distribuição &#183; Popula&#231;&#227;o e condi&#231;&#245;es de vida</div>
+            </div>
+            <div class="rel-dl"><a href="../3_RELATORIOS/Mapa07_Renda_Relatorio_e_Diagnostico.docx">.docx</a><a href="../3_RELATORIOS/Mapa07_Renda_Relatorio_e_Diagnostico.pdf">PDF</a><a href="renda/index.html">Abrir o mapa</a></div>
+        </div>
+        <div class="rel-item">
+            <div class="rel-capa" style="background: linear-gradient(90deg, #f43f5e, #be123c);;">📊</div>
+            <div class="rel-tx">
+                <div class="t">IPVS</div>
+                <div class="s">Vulnerabilidade Social &#183; Popula&#231;&#227;o e condi&#231;&#245;es de vida</div>
+            </div>
+            <div class="rel-dl"><a href="../3_RELATORIOS/Mapa26_IPVS_Relatorio_e_Diagnostico.docx">.docx</a><a href="../3_RELATORIOS/Mapa26_IPVS_Relatorio_e_Diagnostico.pdf">PDF</a><a href="ipvs/index.html">Abrir o mapa</a></div>
+        </div>
+        <div class="rel-item">
+            <div class="rel-capa" style="background: linear-gradient(90deg, #ef4444, #b91c1c);;">🚔</div>
+            <div class="rel-tx">
+                <div class="t">Atendimentos GM</div>
+                <div class="s">Guarda Municipal &#183; Popula&#231;&#227;o e condi&#231;&#245;es de vida</div>
+            </div>
+            <div class="rel-dl"><a href="../3_RELATORIOS/Mapa12_Seguranca_Relatorio_e_Diagnostico.docx">.docx</a><a href="../3_RELATORIOS/Mapa12_Seguranca_Relatorio_e_Diagnostico.pdf">PDF</a><a href="ocorrencias/index.html">Abrir o mapa</a></div>
+        </div>
+        <div class="rel-item">
+            <div class="rel-capa" style="background: linear-gradient(90deg, #f9b46b, #8f1d2c);;">&#128188;</div>
+            <div class="rel-tx">
+                <div class="t">Postos de Trabalho</div>
+                <div class="s">Emprego Formal Privado &#183; Economia e trabalho</div>
+            </div>
+            <div class="rel-dl"><a href="../3_RELATORIOS/Mapa23_Postos_Trabalho_Relatorio.docx">.docx</a><a href="../3_RELATORIOS/Mapa23_Postos_Trabalho_Relatorio.pdf">PDF</a><a href="emprego/index.html">Abrir o mapa</a></div>
+        </div>
+        <div class="rel-item">
+            <div class="rel-capa" style="background: linear-gradient(90deg, #38bdf8, #0369a1);;">🌐</div>
+            <div class="rel-tx">
+                <div class="t">Fluxos Intermunicipais</div>
+                <div class="s">Rede de Cidades &#183; Economia e trabalho</div>
+            </div>
+            <div class="rel-dl"><a href="../3_RELATORIOS/Mapas02a05_Fluxos_Relatorio_e_Diagnostico.docx">.docx</a><a href="../3_RELATORIOS/Mapas02a05_Fluxos_Relatorio_e_Diagnostico.pdf">PDF</a><a href="mapa01/index.html">Abrir o mapa</a></div>
+        </div>
+        <div class="rel-item">
+            <div class="rel-capa" style="background: linear-gradient(90deg, #4a148c, #d4e157);;">&#127793;</div>
+            <div class="rel-tx">
+                <div class="t">Estrutura Regional e Ocupa&#231;&#227;o</div>
+                <div class="s">Quarenta anos de expans&#227;o &#183; Territ&#243;rio e uso do solo</div>
+            </div>
+            <div class="rel-dl"><a href="../3_RELATORIOS/Mapas01e06_Ocupacao_Relatorio.docx">.docx</a><a href="../3_RELATORIOS/Mapas01e06_Ocupacao_Relatorio.pdf">PDF</a><a href="evolucao/index.html">Abrir o mapa</a></div>
+        </div>
+        <div class="rel-item">
+            <div class="rel-capa" style="background: linear-gradient(90deg, #14b8a6, #0f766e);;">&#9878;&#65039;</div>
+            <div class="rel-tx">
+                <div class="t">Legisla&#231;&#227;o Urban&#237;stica</div>
+                <div class="s">Zoneamento e Par&#226;metros &#183; Territ&#243;rio e uso do solo</div>
+            </div>
+            <div class="rel-dl"><a href="../3_RELATORIOS/Mapa18_Legislacao_Relatorio_e_Diagnostico.docx">.docx</a><a href="../3_RELATORIOS/Mapa18_Legislacao_Relatorio_e_Diagnostico.pdf">PDF</a><a href="legislacao/index.html">Abrir o mapa</a></div>
+        </div>
+        <div class="rel-item">
+            <div class="rel-capa" style="background: linear-gradient(90deg, #e879a6, #b4356f);;">🏠</div>
+            <div class="rel-tx">
+                <div class="t">Habitação</div>
+                <div class="s">Demanda Habitacional &#183; Habita&#231;&#227;o e infraestrutura</div>
+            </div>
+            <div class="rel-dl"><a href="../3_RELATORIOS/Mapa16_Habitacao_Relatorio_e_Diagnostico.docx">.docx</a><a href="../3_RELATORIOS/Mapa16_Habitacao_Relatorio_e_Diagnostico.pdf">PDF</a><a href="habitacao/index.html">Abrir o mapa</a></div>
+        </div>
+        <div class="rel-item">
+            <div class="rel-capa" style="background: linear-gradient(90deg, #2f77b0, #2e6420);;">&#128167;</div>
+            <div class="rel-tx">
+                <div class="t">Infraestrutura B&#225;sica</div>
+                <div class="s">Saneamento e Servi&#231;os Urbanos &#183; Habita&#231;&#227;o e infraestrutura</div>
+            </div>
+            <div class="rel-dl"><a href="../3_RELATORIOS/Infraestrutura_Basica_Relatorio_e_Diagnostico.docx">.docx</a><a href="../3_RELATORIOS/Infraestrutura_Basica_Relatorio_e_Diagnostico.pdf">PDF</a><a href="infrabasica/index.html">Abrir o mapa</a></div>
+        </div>
+        <div class="rel-item">
+            <div class="rel-capa" style="background: linear-gradient(90deg, #6366f1, #4338ca);;">🛣️</div>
+            <div class="rel-tx">
+                <div class="t">Equipamentos Públicos</div>
+                <div class="s">Malha Viária &#183; Habita&#231;&#227;o e infraestrutura</div>
+            </div>
+            <div class="rel-dl"><a href="../3_RELATORIOS/Mapa19_Equipamentos_Relatorio_e_Diagnostico.docx">.docx</a><a href="../3_RELATORIOS/Mapa19_Equipamentos_Relatorio_e_Diagnostico.pdf">PDF</a><a href="infraestrutura/index.html">Abrir o mapa</a></div>
+        </div>
+        <div class="rel-item">
+            <div class="rel-capa" style="background: linear-gradient(90deg, #22d3ee, #f0abfc);;">&#128225;</div>
+            <div class="rel-tx">
+                <div class="t">Servi&#231;os Digitais</div>
+                <div class="s">Acesso P&#250;blico &#224; Internet &#183; Habita&#231;&#227;o e infraestrutura</div>
+            </div>
+            <div class="rel-dl"><a href="../3_RELATORIOS/Mapa21_Servicos_Digitais_Relatorio_e_Diagnostico.docx">.docx</a><a href="../3_RELATORIOS/Mapa21_Servicos_Digitais_Relatorio_e_Diagnostico.pdf">PDF</a><a href="digitais/index.html">Abrir o mapa</a></div>
+        </div>
+        <div class="rel-item">
+            <div class="rel-capa" style="background: linear-gradient(90deg, #ff6b00, #ef4444);;">🔥</div>
+            <div class="rel-tx">
+                <div class="t">Queimadas</div>
+                <div class="s">Série Histórica 2015–2025 &#183; Ambiente e risco</div>
+            </div>
+            <div class="rel-dl"><a href="../3_RELATORIOS/Queimadas_Relatorio_e_Diagnostico.docx">.docx</a><a href="../3_RELATORIOS/Queimadas_Relatorio_e_Diagnostico.pdf">PDF</a><a href="queimadas/index.html">Abrir o mapa</a></div>
+        </div>
+        <div class="rel-item">
+            <div class="rel-capa" style="background: linear-gradient(90deg, #84cc16, #4d7c0f);;">&#127981;</div>
+            <div class="rel-tx">
+                <div class="t">Fontes de Emiss&#227;o de GEE</div>
+                <div class="s">Clima e Emiss&#245;es &#183; Ambiente e risco</div>
+            </div>
+            <div class="rel-dl"><a href="../3_RELATORIOS/Mapa30_Fontes_GEE_Relatorio.docx">.docx</a><a href="../3_RELATORIOS/Mapa30_Fontes_GEE_Relatorio.pdf">PDF</a><a href="gee/index.html">Abrir o mapa</a></div>
+        </div>
+    </div>
+    <div class="rel-vazio">Sem relat&#243;rio nesta etapa: <strong>Cadastro Imobiliário, Meio Ambiente</strong>. Os mapas est&#227;o dispon&#237;veis em <a href="mapas.html" style="color:var(--accent)">Mapas</a>.</div>
+    </div>
+    <div class="painel-aba" id="pa1">
+    <div class="rel-intro">
+<div class="pend" data-pend="Texto provis&#243;rio &#183; nome e escopo da Etapa 2"><h3>Lorem ipsum dolor sit amet</h3><p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p></div>    </div>
+    <div class="rel-vazio">Esta etapa ainda n&#227;o come&#231;ou. Os produtos s&#227;o publicados aqui &#224; medida que ficam prontos.</div>
+    </div>
+    <div class="painel-aba" id="pa2">
+    <div class="rel-intro">
+<div class="pend" data-pend="Texto provis&#243;rio &#183; nome e escopo da Etapa 3"><h3>Lorem ipsum dolor sit amet</h3><p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.</p></div>    </div>
+    <div class="rel-vazio">Esta etapa ainda n&#227;o come&#231;ou. Os produtos s&#227;o publicados aqui &#224; medida que ficam prontos.</div>
+    </div>
+    <div class="painel-aba" id="pa3">
+    <div class="rel-intro">
+<div class="pend" data-pend="Texto provis&#243;rio &#183; nome e escopo da Etapa 4"><h3>Lorem ipsum dolor sit amet</h3><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p></div>    </div>
+    <div class="rel-vazio">Esta etapa ainda n&#227;o come&#231;ou. Os produtos s&#227;o publicados aqui &#224; medida que ficam prontos.</div>
+    </div>
+
+<script>
+function aba(i) {
+  document.querySelectorAll('.aba').forEach(function (b) {
+    b.classList.toggle('on', +b.dataset.aba === i);
+  });
+  document.querySelectorAll('.painel-aba').forEach(function (p, k) {
+    p.classList.toggle('on', k === i);
+  });
+}
+</script>
+    </main>
+
+    <footer class="foot" id="rodape">
+        <div class="foot-grid">
+            <div class="foot-col">
+                <h5>Geral</h5>
+                <a href="index.html">In&#237;cio</a><a href="o-que-e.html">O que &#233;?</a><a href="a-revisao.html">A revis&#227;o</a><a href="mapas.html">Mapas</a><a href="relatorios.html">Relat&#243;rios</a><a href="participe.html">Participe</a><a href="dados.html">Dados abertos</a>
+            </div>
+            <div class="foot-col">
+                <h5>Institucional</h5>
+                <a href="https://www.braganca.sp.gov.br">Prefeitura de Bragan&#231;a Paulista</a>
+                <a href="https://www.braganca.sp.gov.br">Secretaria Municipal de Planejamento</a>
+                <p>Conselho da Cidade &#8212; Concidade</p>
+            </div>
+            <div class="foot-col">
+                <h5>Contato</h5>
+                <a href="mailto:planodiretor@braganca.sp.gov.br">planodiretor@braganca.sp.gov.br</a>
+                <p>Pra&#231;a Raul Leme, 23 &#183; Centro</p>
+                <p>Bragan&#231;a Paulista &#183; SP</p>
+            </div>
+            <div class="foot-col">
+                <h5>Licen&#231;a dos dados</h5>
+                <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-BR" rel="license">Creative Commons Atribui&#231;&#227;o 4.0 (CC BY 4.0)</a>
+                <p>Uso livre com cita&#231;&#227;o da fonte</p>
+            </div>
+        </div>
+        <div class="foot-bar">
+            <span>&#169; 2026 Prefeitura Municipal de Bragan&#231;a Paulista</span>
+            <div class="sep"></div>
+            <span>17 mapas &#183; 89 camadas &#183; 15 relat&#243;rios</span>
+        </div>
+    </footer>
+
+</div><!-- /wrapper -->
+</body>
+</html>

@@ -17,8 +17,8 @@
     :root { --bg:#0d1b2a;
         --bg-panel:#0f2236; --bg-panel2:#132b42; --bg-card:#1a3550;
         --accent:#FFEF00; --accent2:#ffe44d; --text:#e8eaf0;
-        --text-muted:#7a9ab5; --border:rgba(255,255,255,0.10);
-        --blue:#0175bc; --sidebar-w:310px; --rw:300px; --header-h:52px; --muted:#7a9ab5;}
+        --muted:#7a9ab5; --border:rgba(255,255,255,.10);
+        --blue:#0175bc; --sidebar-w:310px; --rw:300px; --header-h:52px; }
     *,*::before,*::after{box-sizing:border-box;}
     html,body{width:100%;height:100%;padding:0;margin:0;font-family:'Raleway',sans-serif;background:var(--bg-panel);overflow:hidden;}
     /* CABECALHO - padrao do portal */
@@ -45,28 +45,28 @@
       white-space:nowrap;display:flex;align-items:center;gap:6px;}
     #pd-export:hover,#pd-panel:hover,#pd-legenda:hover{background:rgba(255,239,0,.18);}
     #app{display:flex;position:fixed;top:var(--header-h);left:0;right:0;bottom:0;}
-    #sidebar{width:var(--sidebar-w);background:var(--bg-panel);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;transition:width .3s cubic-bezier(.4,0,.2,1),opacity .3s;flex-shrink:0;z-index:8000;}
-    #sidebar.collapsed{width:0;opacity:0;pointer-events:none;}
+    #sb{width:var(--sidebar-w);background:var(--bg-panel);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;transition:width .3s cubic-bezier(.4,0,.2,1),opacity .3s;flex-shrink:0;z-index:8000;}
+    #sb.hidden{width:0;opacity:0;pointer-events:none;}
     #sidebar-scroll{flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--bg-card) transparent;}
     #sidebar-scroll::-webkit-scrollbar{width:4px;}
     #sidebar-scroll::-webkit-scrollbar-thumb{background:var(--bg-card);border-radius:2px;}
     .panel-section{padding:14px 16px 10px;border-bottom:1px solid var(--border);}
     .panel-section:last-child{border-bottom:none;}
-    .section-label{font-family:'Outfit',sans-serif;font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted);margin:0 0 10px;}
+    .section-label{font-family:'Outfit',sans-serif;font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;}
     /* MAPA BASE - padrao do portal */
     .bmr{display:flex;gap:8px;margin-top:6px;}
     .bmb{flex:1;background:var(--bg-card);border:1px solid var(--border);
-      color:var(--text-muted);font-family:'Raleway',sans-serif;font-size:11px;
+      color:var(--muted);font-family:'Raleway',sans-serif;font-size:11px;
       padding:6px 4px;border-radius:6px;cursor:pointer;text-align:center;}
     .bmb:hover{border-color:rgba(255,239,0,.5);color:var(--text);}
     .bmb.on{border-color:var(--accent);color:var(--accent);background:rgba(255,239,0,.08);}
     /* Filtro de ano */
     .year-filter-grid{display:flex;flex-wrap:wrap;gap:6px;}
-    .year-btn{background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:5px 10px;cursor:pointer;font-family:'Outfit',sans-serif;font-size:11px;font-weight:600;color:var(--text-muted);transition:all .15s;}
+    .year-btn{background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:5px 10px;cursor:pointer;font-family:'Outfit',sans-serif;font-size:11px;font-weight:600;color:var(--muted);transition:all .15s;}
     .year-btn:hover{border-color:rgba(255,100,0,0.5);color:var(--text);}
     .year-btn.active{border-color:#ff6b00;color:#ff6b00;background:rgba(255,107,0,0.12);}
     .year-btn.all-btn{border-color:var(--accent);color:var(--accent);background:rgba(255,239,0,0.08);}
-    .mes-btn{background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:5px 9px;cursor:pointer;font-family:'Outfit',sans-serif;font-size:11px;font-weight:600;color:var(--text-muted);transition:all .15s;}
+    .mes-btn{background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:5px 9px;cursor:pointer;font-family:'Outfit',sans-serif;font-size:11px;font-weight:600;color:var(--muted);transition:all .15s;}
     .mes-btn:hover{border-color:rgba(255,100,0,0.5);color:var(--text);}
     .mes-btn.active{border-color:#ff6b00;color:#ff6b00;background:rgba(255,107,0,0.12);}
     .mes-btn.all-btn{border-color:var(--accent);color:var(--accent);background:rgba(255,239,0,0.08);}
@@ -77,40 +77,36 @@
     /* blocos de análise no painel direito */
     .an-tab{width:100%;border-collapse:collapse;font-size:10.5px;margin-bottom:4px;}
     .an-tab th{text-align:left;font-family:'Outfit',sans-serif;font-size:9px;font-weight:700;
-      letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);
+      letter-spacing:.06em;text-transform:uppercase;color:var(--muted);
       padding:3px 4px;border-bottom:1px solid var(--border);font-weight:700;}
     .an-tab td{padding:3px 4px;border-bottom:1px solid rgba(255,255,255,.05);color:var(--text);}
     .an-tab td.n{text-align:right;font-family:'Outfit',sans-serif;font-weight:600;white-space:nowrap;}
     .an-tab tr.destaque td{color:#ff8c00;}
-    .an-nota{font-size:9.5px;color:var(--text-muted);line-height:1.5;margin:4px 2px 12px;font-style:italic;}
+    .an-nota{font-size:9.5px;color:var(--muted);line-height:1.5;margin:4px 2px 12px;font-style:italic;}
     .an-sub{font-family:'Outfit',sans-serif;font-size:9px;font-weight:700;letter-spacing:.08em;
-      text-transform:uppercase;color:var(--text-muted);margin:14px 0 5px;}
+      text-transform:uppercase;color:var(--muted);margin:14px 0 5px;}
     .stats-bar{display:flex;gap:6px;margin-top:10px;}
     .stat-item{flex:1;text-align:center;padding:8px 4px;background:rgba(1,48,90,0.6);border-radius:6px;border:1px solid var(--border);}
     .stat-num{font-family:'Outfit',sans-serif;font-size:16px;font-weight:800;color:#ff6b00;display:block;}
-    .stat-label{font-size:9px;color:var(--text-muted);letter-spacing:.06em;text-transform:uppercase;}
+    .stat-label{font-size:9px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;}
     /* Layer controls */
     .layer-item{margin-bottom:10px;} .layer-item:last-child{margin-bottom:0;}
-    .layer-header{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
-    .layer-toggle{position:relative;width:32px;height:18px;flex-shrink:0;}
-    .layer-toggle input{opacity:0;width:0;height:0;}
-    .toggle-track{position:absolute;inset:0;background:var(--bg-card);border-radius:9px;cursor:pointer;transition:background .2s;border:1px solid var(--border);}
-    .toggle-track::after{content:'';position:absolute;left:2px;top:2px;width:12px;height:12px;background:var(--text-muted);border-radius:50%;transition:all .2s;}
-    .layer-toggle input:checked+.toggle-track{background:rgba(255,239,0,0.15);border-color:var(--accent);}
-    .layer-toggle input:checked+.toggle-track::after{background:var(--accent);left:16px;}
+    .ltr{display:flex;align-items:center;gap:10px;padding:6px 0;}
+    .tg{position:relative;width:32px;height:18px;flex-shrink:0;}
+    .tg input{opacity:0;width:0;height:0;}
+    .trk{position:absolute;inset:0;background:var(--bg-card);border-radius:9px;cursor:pointer;transition:background .2s;border:1px solid var(--border);}
+    .trk::after{content:'';position:absolute;left:2px;top:2px;width:12px;height:12px;background:var(--muted);border-radius:50%;transition:all .2s;}
+    .tg input:checked+.trk{background:rgba(255,239,0,0.15);border-color:var(--accent);}
+    .tg input:checked+.trk::after{background:var(--accent);left:16px;}
     .layer-name{font-size:12px;color:var(--text);font-weight:500;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
     .opacity-row{display:flex;align-items:center;gap:8px;padding-left:40px;}
-    .opacity-label{font-size:10px;color:var(--text-muted);width:20px;text-align:right;flex-shrink:0;}
+    .opacity-label{font-size:10px;color:var(--muted);width:20px;text-align:right;flex-shrink:0;}
     input[type=range]{flex:1;appearance:none;height:3px;border-radius:2px;background:var(--bg-card);outline:none;cursor:pointer;}
     input[type=range]::-webkit-slider-thumb{appearance:none;width:12px;height:12px;border-radius:50%;background:var(--accent);cursor:pointer;}
     .layer-icon{font-size:14px;width:20px;text-align:center;flex-shrink:0;}
-    .layer-info-btn{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:11px;padding:0 2px;opacity:.6;transition:opacity .15s,color .15s;flex-shrink:0;}
-    .layer-info-btn:hover{opacity:1;color:var(--accent2);}
-    .layer-tooltip{position:absolute;left:16px;right:16px;background:rgba(1,48,90,0.97);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:11px;color:var(--text-muted);line-height:1.6;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,0.5);display:none;}
-    .layer-tooltip.visible{display:block;}
     .layer-tooltip strong{color:var(--text);display:block;margin-bottom:4px;font-size:12px;}
     /* Legenda */
-    .legend-row{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--text-muted);margin-bottom:5px;}
+    .legend-row{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--muted);margin-bottom:5px;}
     .legend-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;}
     .legend-line{width:20px;height:2px;flex-shrink:0;}
     /* rótulo de bairro: ancorado no polo de inacessibilidade do polígono */
@@ -121,13 +117,13 @@
     .sw-calor{width:16px;height:12px;border-radius:2px;flex-shrink:0;border:1px solid rgba(255,255,255,.15);}
     /* Info panel */
     #info-panel{padding:14px 16px;}
-    #info-content{font-size:11px;color:var(--text-muted);line-height:1.7;}
+    #info-content{font-size:11px;color:var(--muted);line-height:1.7;}
     .placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:80px;text-align:center;gap:8px;}
     .placeholder .ph-icon{font-size:26px;opacity:.2;}
-    .placeholder p{margin:0;font-size:11px;color:var(--text-muted);}
+    .placeholder p{margin:0;font-size:11px;color:var(--muted);}
     .info-field{display:flex;justify-content:space-between;align-items:flex-start;padding:4px 0;border-bottom:1px solid var(--border);gap:8px;}
     .info-field:last-child{border-bottom:none;}
-    .info-key{font-size:10px;color:var(--text-muted);flex:1;padding-top:1px;}
+    .info-key{font-size:10px;color:var(--muted);flex:1;padding-top:1px;}
     .info-val{font-size:11px;color:var(--accent);font-weight:500;font-family:'Outfit',sans-serif;text-align:right;max-width:170px;word-break:break-word;}
     .info-title .tag{font-size:9px;background:rgba(255,107,0,0.15);color:#ff6b00;border-radius:3px;padding:1px 5px;font-weight:600;}
     .risco-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;font-family:'Outfit',sans-serif;}
@@ -137,21 +133,21 @@
     /* Map */
     #map-wrap{flex:1;position:relative;overflow:hidden;}
     #map{width:100%;height:100%;}
-    #bottom-bar{position:absolute;bottom:0;left:0;right:0;height:28px;background:rgba(1,48,90,0.92);backdrop-filter:blur(6px);border-top:1px solid var(--border);display:flex;align-items:center;padding:0 12px;gap:16px;z-index:1000;font-size:10px;color:var(--text-muted);font-family:'Raleway',sans-serif;}
+    #bottom-bar{position:absolute;bottom:0;left:0;right:0;height:28px;background:rgba(1,48,90,0.92);backdrop-filter:blur(6px);border-top:1px solid var(--border);display:flex;align-items:center;padding:0 12px;gap:16px;z-index:1000;font-size:10px;color:var(--muted);font-family:'Raleway',sans-serif;}
     #coords-display{font-variant-numeric:tabular-nums;}
     #zoom-display{margin-left:auto;}
                                                     /* Leaflet overrides */
     .leaflet-control-zoom{border:none!important;box-shadow:none!important;}
-    .leaflet-control-zoom a{background:var(--bg-panel)!important;color:var(--text-muted)!important;border:1px solid var(--border)!important;border-radius:6px!important;margin-bottom:3px!important;width:30px!important;height:30px!important;line-height:30px!important;font-size:16px!important;}
+    .leaflet-control-zoom a{background:var(--bg-panel)!important;color:var(--muted)!important;border:1px solid var(--border)!important;border-radius:6px!important;margin-bottom:3px!important;width:30px!important;height:30px!important;line-height:30px!important;font-size:16px!important;}
     .leaflet-control-zoom a:hover{background:var(--bg-card)!important;color:var(--accent)!important;border-color:var(--accent)!important;}
-                    .leaflet-control-attribution{background:rgba(1,48,90,0.85)!important;color:var(--text-muted)!important;font-size:9px!important;}
+                    .leaflet-control-attribution{background:rgba(1,48,90,0.85)!important;color:var(--muted)!important;font-size:9px!important;}
     .leaflet-control-attribution a{color:var(--accent2)!important;}
-    .leaflet-control-scale-line{background:rgba(1,48,90,0.85)!important;border-color:var(--text-muted)!important;color:var(--text-muted)!important;font-size:9px!important;}
+    .leaflet-control-scale-line{background:rgba(1,48,90,0.85)!important;border-color:var(--muted)!important;color:var(--muted)!important;font-size:9px!important;}
     .leaflet-control-scale{margin-bottom:34px!important;}
     .leaflet-popup-content-wrapper{background:var(--bg-panel2)!important;border:1px solid var(--border)!important;border-radius:10px!important;color:var(--text)!important;box-shadow:0 8px 32px rgba(0,0,0,0.5)!important;}
     .leaflet-popup-tip{background:var(--bg-panel2)!important;}
-    .leaflet-popup-content{margin:12px 14px!important;font-size:11px;color:var(--text-muted);}
-    .leaflet-popup-close-button{color:var(--text-muted)!important;}
+    .leaflet-popup-content{margin:12px 14px!important;font-size:11px;color:var(--muted);}
+    .leaflet-popup-close-button{color:var(--muted)!important;}
     .leaflet-popup-close-button:hover{color:var(--accent)!important;}
     .popup-queimada .leaflet-popup-content-wrapper{background:var(--bg-panel2)!important;border:1px solid rgba(255,107,0,0.3)!important;border-top:3px solid #ff6b00!important;}
     .popup-queimada .leaflet-popup-tip{background:var(--bg-panel2)!important;}
@@ -160,12 +156,12 @@
     #export-modal{position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);z-index:99000;display:flex;align-items:center;justify-content:center;}
     #export-box{background:var(--bg-panel2);border:1px solid var(--border);border-radius:14px;padding:28px 32px;width:340px;box-shadow:0 20px 60px rgba(0,0,0,0.6);}
     #export-title{font-family:'Outfit',sans-serif;font-size:16px;font-weight:700;color:var(--text);margin-bottom:8px;}
-    #export-desc{font-size:12px;color:var(--text-muted);margin:0 0 20px;}
+    #export-desc{font-size:12px;color:var(--muted);margin:0 0 20px;}
     #export-btns{display:flex;gap:10px;margin-bottom:16px;}
     .exp-btn{flex:1;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Raleway',sans-serif;font-size:13px;padding:12px;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:6px;}
     .exp-btn:hover{border-color:var(--accent);color:var(--accent);}
     #export-status{font-size:11px;color:var(--accent);min-height:16px;margin-bottom:12px;text-align:center;}
-    #export-close{width:100%;background:none;border:1px solid var(--border);border-radius:6px;color:var(--text-muted);font-family:'Raleway',sans-serif;font-size:12px;padding:8px;cursor:pointer;}
+    #export-close{width:100%;background:none;border:1px solid var(--border);border-radius:6px;color:var(--muted);font-family:'Raleway',sans-serif;font-size:12px;padding:8px;cursor:pointer;}
     
         .badge {
             font-family: 'Outfit',sans-serif; font-size: 10px; font-weight: 700;
@@ -179,18 +175,18 @@
         }
         
 /* ── header uniformizado (padrão IPVS) ─────────────────────────────── */
-#hd h1, #header h1, #pd-header h1 {
+#hd h1, #pd-header h1, #pd-header h1 {
   font-family:'Outfit',sans-serif; font-weight:700; font-size:14px; color:#fff;
   text-transform:uppercase; letter-spacing:.04em; white-space:nowrap; margin:0; line-height:1.2;
 }
-#hd h1 span, #header h1 span, #pd-header h1 span { color: var(--accent); }
-#hd .sub, #header .sub, #pd-header .sub,
-#hd .subtitle, #header .subtitle, #pd-header .subtitle {
+#hd h1 span, #pd-header h1 span, #pd-header h1 span { color: var(--accent); }
+#hd .sub, #pd-header .sub, #pd-header .sub,
+#hd .subtitle, #pd-header .subtitle, #pd-header .subtitle {
   font-size:11px; color:rgba(255,255,255,.65); font-weight:300;
   white-space:nowrap; margin:0; line-height:1.3;
 }
-#hd .badge, #header .badge, #pd-header .badge,
-#hd .header-badge, #header .header-badge, #pd-header .hbadge, #header .hbadge {
+#hd .badge, #pd-header .badge, #pd-header .badge,
+#hd .header-badge, #pd-header .header-badge, #pd-header .hbadge, #pd-header .hbadge {
   font-family:'Outfit',sans-serif; font-size:10px; font-weight:700; color:var(--accent);
   border:1px solid rgba(255,239,0,.4); background:transparent;
   padding:3px 8px; border-radius:4px; white-space:nowrap; letter-spacing:.02em;
@@ -213,7 +209,7 @@
     #rb{width:var(--rw);background:var(--bg-panel);border-left:1px solid var(--border);
       display:flex;flex-direction:column;overflow:hidden;flex-shrink:0;z-index:8000;
       transition:width .3s cubic-bezier(.4,0,.2,1),opacity .3s;}
-    #rb.collapsed{width:0;opacity:0;pointer-events:none;}
+    #rb.hidden{width:0;opacity:0;pointer-events:none;}
     .rb-head{padding:12px 15px 9px;border-bottom:1px solid var(--border);flex-shrink:0;
       font-family:'Outfit',sans-serif;font-size:11px;font-weight:700;color:var(--accent);
       text-transform:uppercase;letter-spacing:.07em;}
@@ -228,10 +224,10 @@
       border-radius:0 5px 5px 0;padding:9px 11px;margin-bottom:10px;}
     .info-title{font-family:'Outfit',sans-serif;font-size:12.5px;font-weight:700;
       color:#fff;line-height:1.25;margin:0;}
-    .info-cls{font-size:9.5px;color:var(--text-muted);margin-top:2px;line-height:1.3;}
+    .info-cls{font-size:9.5px;color:var(--muted);margin-top:2px;line-height:1.3;}
     .info-tab{width:100%;border-collapse:collapse;}
     .info-tab th{text-align:left;padding:5px 8px 5px 0;font-size:10px;font-weight:600;
-      text-transform:uppercase;color:var(--text-muted);
+      text-transform:uppercase;color:var(--muted);
       border-bottom:1px solid rgba(255,255,255,.06);width:52%;line-height:1.35;}
     .info-tab td{padding:5px 0 5px 8px;font-size:11.5px;color:var(--text);
       border-bottom:1px solid rgba(255,255,255,.06);text-align:right;
@@ -241,14 +237,308 @@
       font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
       color:var(--accent);margin-bottom:7px;}
     .iz-trava button{margin-left:auto;font-family:'Outfit',sans-serif;font-size:9px;
-      font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text-muted);
+      font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);
       background:transparent;border:1px solid var(--border);border-radius:4px;
       padding:2px 7px;cursor:pointer;}
     .iz-trava button:hover{color:var(--accent);border-color:var(--accent);}
 
-    .stat-nota{font-size:10px;color:var(--text-muted);line-height:1.5;margin:7px 2px 0;font-style:italic;}
+    .stat-nota{font-size:10px;color:var(--muted);line-height:1.5;margin:7px 2px 0;font-style:italic;}
     .stat-nota b{color:var(--text);font-style:normal;}
+
+/* ─── PADRAO PD ─── cabecalho e painel de controles ───────────────────
+   Nao editar por mapa: este bloco e identico nos 17 e e regerado pelo
+   padroniza.py. Mudanca aqui vale para todos. */
+
+/* 1. link de volta ao Portal, sempre branco.
+   qgis2web.css faz "a { color:#444 !important }" e venceria sem o nosso
+   !important - foi o que deixou censo2022, legislacao, queimadas e
+   meioambiente com o texto escuro. */
+#pd-back, #portal-back-btn {
+    color: rgba(255,255,255,.88) !important;
+    text-decoration: none !important;
+}
+#pd-back:hover, #portal-back-btn:hover { color: var(--accent) !important; }
+
+/* 2. Exportar fora do cabecalho. O botao e removido do HTML; a regra fica
+   como rede de protecao caso algum mapa novo chegue com ele. */
+#pd-export, #export-btn { display: none !important; }
+
+/* 6. Toggles SEMPRE a direita. As linhas ja sao flex nos 17, entao
+   order+margin-left basta e nao se mexe no DOM. */
+/* Linha de camada: .ltr e o toggle .tg nos dezessete (itens 12 e 13). */
+.ltr .tg {
+    order: 99;
+    margin-left: auto;
+    flex-shrink: 0;
+}
+.ltr .layer-name { flex: 1 1 auto; }
+
+/* 4. Titulo do painel de controles, no mesmo registro do titulo da
+   Legenda: Outfit, caixa alta, espacado, com fio embaixo. */
+.pd-ph {
+    font-family: 'Outfit', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--accent, #FFEF00);
+    padding: 13px 16px 11px;
+    border-bottom: 1px solid var(--border, rgba(255,255,255,.1));
+    flex-shrink: 0;
+}
+body.sem-busca #map-search { display: none !important; }
+/* 15. Sem controles de zoom e de medicao do Leaflet, nos dezessete.
+   A caixa de busca de endereco existe so na legislacao; onde ela saiu,
+   o contenedor de sugestoes continua no DOM, escondido, porque o codigo
+   de busca escreve nele no carregamento. */
+.leaflet-control-zoom,
+.leaflet-control-measure,
+.leaflet-measure,
+.leaflet-control-geolocate,
+.leaflet-control-locate { display: none !important; }
+/* 16. Sem a etiqueta de fonte no cabecalho. Ela ficava entre o espacador
+   e o botao Portal, com o nome do mapa e a fonte do dado ("Censo 2022 ·
+   IBGE", "SEADE · IBGE 2022"). Sai dos dezessete: a fonte do dado consta
+   na pagina de metadados e no relatorio, nao no cabecalho do mapa.
+   O espacador .sep (flex:1) fica - e ele que encosta os botoes a direita. */
+#pd-header .hbadge,
+#pd-header .header-badge,
+header .header-badge { display: none !important; }
+/* 17. Grupo de botoes no lugar da lista suspensa. Os valores vem do
+   censo2022, que ja era assim; os mapas que tinham <select> nao
+   traziam estas regras. */
+.pd-sel-btns { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.pd-sel-btns .var-b {
+    background: var(--bg-card, rgba(255,255,255,.04));
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Raleway', sans-serif;
+    font-size: 11px; font-weight: 500;
+    padding: 6px 10px; border-radius: 6px; cursor: pointer;
+    transition: all .15s;
+    flex: 1 1 auto; min-width: 0; white-space: nowrap;
+}
+.pd-sel-btns .var-b:hover:not(.on) {
+    color: var(--text); border-color: rgba(255,255,255,.22);
+}
+.pd-sel-btns .var-b.on {
+    border-color: var(--accent); color: var(--accent);
+    background: rgba(255,239,0,.09); font-weight: 600;
+}
+/* o aviso de leitura travada nao aparece em mapa nenhum */
+.iz-trava { display: none !important; }
+/* 18. Cabecalho de grupo dentro da secao Camadas. Mesmo tratamento
+   do .var-grupo do censo2022: a secao continua se chamando CAMADAS,
+   e os grupos sao subtitulos dentro dela. */
+.pd-grupo {
+    font-family: 'Outfit', sans-serif;
+    font-size: 9.5px; font-weight: 700;
+    letter-spacing: .07em; text-transform: uppercase;
+    color: var(--muted);
+    margin: 14px 0 7px;
+}
+.pd-grupo:first-of-type { margin-top: 8px; }
+/* 20. Linha de legenda clicavel: o clique ISOLA a classe. A apagada
+   e a que ficou de fora, nao a desligada - por isso .off e um
+   esmaecimento, e nao um risco. */
+/* 21. O CAMPO CAMADAS TEM UMA MEDIDA SO.
+   A linha de camada tem 30px - era 26 no censo, 28 no equipamentos,
+   33 na legislacao.
+   A linha de opacidade era de duas construcoes (.opr em oito mapas,
+   .opacity-row em quatro) e o slider caia em dois recuos, 86px e
+   99-103px, com largura de 138 a 213. Agora o rotulo tem largura
+   fixa, o valor tambem, e o slider ocupa o que sobra: o recuo passa a
+   ser o mesmo em todos sem depender do tamanho do texto. */
+/* a largura do painel era 300, 310, 318 e 320. Uma so: 300. Ela entra
+   na conta do recuo de tudo que mora dentro, inclusive do slider.
+
+   SO NO ESTADO ABERTO. A primeira versao valia sempre, e travou o
+   recolher nos dezesseis: a regra de recolher zera width e min-width,
+   mas nao o flex, e um flex-basis de 300px ganha de width:0 dentro de
+   um contenedor flex. O painel ficava aberto com o botao Controles
+   dizendo que tinha fechado. */
+#sb:not(.hidden):not(.collapsed),
+#rb:not(.hidden):not(.collapsed) {
+    width: 300px !important; flex: 0 0 300px !important;
+}
+/* a linha de camada: 30px. O recuo horizontal fica como cada mapa o
+   tem - e ele que alinha o texto -, mas o vertical e o mesmo: era 7px
+   na legislacao contra 6px nos demais, e a linha saia a 33px. Linha
+   mais alta que 30 so quando o proprio rotulo quebra em duas, como no
+   "Unidades Basicas de Saude e area a 500 m" do digitais. */
+#sb .ltr { min-height: 30px; padding-top: 6px; padding-bottom: 6px; }
+/* Tentei forcar line-height:18px no rotulo para fechar os 31px da
+   legislacao em 30. Nao fechou, e esticou o rotulo de duas linhas do
+   digitais de 40 para 48px. Revertido: 1px na legislacao nao vale
+   8px de regressao noutro mapa. */
+#sb .opr,
+#sb .opacity-row {
+    display: flex; align-items: center; gap: 9px;
+    min-height: 30px;
+}
+/* O recuo proprio era 0 num mapa, 30 noutro e 34 noutro. Quem o define
+   agora e o bloco PAINEL PD, copiando o da linha de camada irma: o
+   recuo mora na secao em cinco mapas e na propria linha em sete, e o
+   nome da classe nao distingue os dois casos - cadastro e infrabasica
+   usam .panel-section SEM recuo, ao contrario do censo. */
+#sb .opr > label,
+#sb .opr > span:first-child,
+#sb .opacity-row > label,
+#sb .opacity-row > label {
+    /* valores da casa, os mesmos dos oito mapas que ja tinham a linha:
+       corpo 10px, cor --muted, 58px de largura FIXA. Sem isso o rotulo
+       "Opacidade" que os quatro convertidos ganharam herdava o corpo do
+       painel e saia a 16px, com o slider empurrado para a direita. */
+    font-family: 'Raleway', sans-serif;
+    font-size: 10px; color: var(--muted);
+    flex: 0 0 58px; width: 58px; min-width: 58px; max-width: 58px;
+}
+#sb .opr input[type="range"],
+#sb .opacity-row input[type="range"] {
+    flex: 1 1 auto; min-width: 0; height: 3px; margin: 0;
+    accent-color: var(--accent); cursor: pointer;
+}
+#sb .opr > span, #sb .opr .opacity-label, #sb .opr output,
+#sb .opacity-row > span, #sb .opacity-row .opacity-label,
+#sb .opacity-row output {
+    font-family: 'Raleway', sans-serif;
+    font-size: 10px; color: var(--muted);
+    flex: 0 0 30px; width: 30px; text-align: right;
+}
+#rb .ck { cursor: pointer; }
+#rb .ck.off { opacity: .32; }
+#rb .ck:hover { opacity: 1; }
+
+/* 11. UMA SO CONSTRUCAO DE LAYOUT, a do censo2022: #app em flex, os
+   paineis como irmaos que ocupam espaco de verdade, o mapa num
+   #map-wrap com flex:1. Assim o rodape, dentro do #map-wrap, nunca
+   passa por baixo de painel nenhum - nao por compensacao, por
+   construcao.
+   #app e fixed logo abaixo do cabecalho para nao mexer no header de
+   cada mapa, que ja esta uniformizado e funciona. */
+#app {
+    position: fixed;
+    top: var(--header-h, 52px);
+    left: 0; right: 0; bottom: 0;
+    display: flex;
+    min-height: 0;
+}
+/* os paineis deixam de flutuar: viram colunas do flex */
+#app > .pane, #app > #sb, #app > #rb,
+#app > #sidebar, #app > #pd-sidebar {
+    position: relative !important;
+    top: auto !important; bottom: auto !important;
+    left: auto !important; right: auto !important;
+    height: auto !important;
+    flex: 0 0 auto;
+    transition: width .25s ease, opacity .25s ease;
+}
+/* recolher = largura zero, como no censo; nada de translate, que
+   deixaria o painel fora da tela mas ainda ocupando a coluna */
+#app > #sb.hidden, #app > #rb.hidden,
+#app > #sidebar.hidden, #app > #sidebar.collapsed,
+#app > #pd-sidebar.hidden, #app > #pd-sidebar.collapsed {
+    width: 0 !important;
+    min-width: 0 !important;
+    opacity: 0;
+    transform: none !important;
+    border: none !important;
+    overflow: hidden;
+    pointer-events: none;
+}
+#map-wrap {
+    flex: 1 1 auto;
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+}
+#map-wrap > #map {
+    position: relative !important;
+    top: auto !important; left: auto !important;
+    right: auto !important; bottom: auto !important;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+/* 10. Barra de escala e rodape de zoom/coordenadas, iguais nos 17.
+   O rodape e filho do proprio contenedor do mapa, que o Leaflet ja deixa
+   com position:relative - assim nao e preciso mexer no layout de nenhum
+   mapa. pointer-events:none para que passar o cursor sobre ele nao
+   congele as coordenadas. */
+#bottom-bar {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 28px;
+    background: rgba(1,48,90,0.92);
+    backdrop-filter: blur(6px);
+    border-top: 1px solid var(--border, rgba(255,255,255,.1));
+    display: flex; align-items: center;
+    padding: 0 12px; gap: 16px;
+    z-index: 1000;
+    font-family: 'Raleway', sans-serif;
+    font-size: 10px;
+    color: var(--text-muted, var(--muted, #a8cce8));
+    pointer-events: none;
+}
+#coords-display { font-variant-numeric: tabular-nums; }
+#zoom-display { margin-left: auto; font-variant-numeric: tabular-nums; }
+
+.leaflet-control-scale { margin-bottom: 34px !important; }
+/* a regua retirada do canto escondido do Leaflet */
+.leaflet-control-scale.pd-escala {
+    /* display forcado: a legislacao esconde .leaflet-control por CSS
+       proprio, e a regua ficava posicionada certo, com o texto certo,
+       e invisivel. */
+    display: block !important;
+    position: absolute !important;
+    left: 10px; bottom: 34px;
+    margin: 0 !important;
+    z-index: 1000;
+    pointer-events: none;
+}
+.leaflet-control-scale.pd-escala .leaflet-control-scale-line {
+    display: block !important;
+}
+.leaflet-control-scale-line {
+    background: rgba(1,48,90,0.85) !important;
+    border-color: var(--text-muted, var(--muted, #a8cce8)) !important;
+    color: var(--text-muted, var(--muted, #a8cce8)) !important;
+    font-family: 'Raleway', sans-serif !important;
+    font-size: 10px !important;
+    font-variant-numeric: tabular-nums;
+}
+/* ─── fim do PADRAO PD ─────────────────────────────────────────────── */
 </style>
+<script>
+/* ─── ESCALA PD (1/2) ─── anota o mapa assim que ele e criado ────────
+   Precisa vir ANTES do leaflet.js. Varios mapas guardam a instancia em
+   const/let de topo de script, que nao cria propriedade em window: sem
+   isto, o bloco do rodape nao teria como alcanca-los. */
+(function () {
+  window.__pdMapas = window.__pdMapas || [];
+  function espia(Lobj) {
+    if (!Lobj || typeof Lobj.map !== 'function' || Lobj.map.__pd) return;
+    var orig = Lobj.map;
+    var nova = function () {
+      var inst = orig.apply(this, arguments);
+      try { window.__pdMapas.push(inst); } catch (e) { }
+      return inst;
+    };
+    nova.__pd = true;
+    try { Object.setPrototypeOf(nova, orig); } catch (e) { }
+    for (var k in orig) { try { nova[k] = orig[k]; } catch (e) { } }
+    try { Lobj.map = nova; } catch (e) { }
+  }
+  if (window.L) { espia(window.L); return; }
+  var _L;
+  try {
+    Object.defineProperty(window, 'L', {
+      configurable: true,
+      get: function () { return _L; },
+      set: function (v) { _L = v; espia(v); }
+    });
+  } catch (e) { }
+})();
+</script>
 </head>
 <body>
 
@@ -260,27 +550,19 @@
         <p class="sub">Revisão do Plano Diretor · Bragança Paulista</p>
     </div>
     <div class="sep"></div>
-    <span class="hbadge">INPE · 2015–2025</span>
-    <a id="pd-back" href="../portal.html">&#8592; Portal</a>
-    <button id="pd-export" onclick="openExportModal()">&#8595; Exportar</button>
-    <button id="pd-panel" onclick="toggleSidebar()">&#9776; Painel</button>
+    <a id="pd-back" href="../mapas.html">&#8592; Portal</a>
+    <button id="pd-panel" onclick="toggleSidebar()">&#9776; Controles</button>
     <button id="pd-legenda" onclick="toggleLegenda()">&#9636; Legenda</button>
 </div>
 
 <!-- APP -->
 <div id="app">
-<div id="sidebar">
+<div id="sb">
 <div id="sidebar-scroll">
+<div class="pd-ph">Controles</div>
 
     <!-- Basemap -->
-    <div class="panel-section">
-        <p class="section-label">Mapa base</p>
-        <div class="bmr">
-            <button class="bmb" onclick="setBasemap('dark')" id="bm-dark">Escuro</button>
-            <button class="bmb" onclick="setBasemap('osm')" id="bm-osm">Mapa</button>
-            <button class="bmb on" onclick="setBasemap('satellite')" id="bm-satellite">Satélite</button>
-        </div>
-    </div>
+    
 
     <!-- Filtro de Ano -->
     <div class="panel-section">
@@ -348,15 +630,14 @@
 
     <!-- Camadas -->
     <div class="panel-section">
-        <p class="section-label">Camadas visíveis</p>
+        <p class="section-label">Camadas</p>
 
         <div class="layer-item" style="position:relative">
-            <div class="layer-header">
-                <label class="layer-toggle"><input type="checkbox" id="tog-focos" checked onchange="toggleLayerPane('pane_Queimadas_UsodoSolo_5',this.checked)"><span class="toggle-track"></span></label>
+            <div class="ltr">
+                <label class="tg"><input type="checkbox" id="tog-focos" checked onchange="toggleLayerPane('pane_Queimadas_UsodoSolo_5',this.checked)"><span class="trk"></span></label>
                 <span class="layer-icon">🔥</span><span class="layer-name">Focos de Queimada</span>
-                <button class="layer-info-btn" onclick="toggleLayerTooltip('tt-focos')">ⓘ</button>
             </div>
-            <div class="layer-tooltip" id="tt-focos"><strong>Focos de Queimada — INPE/BDQueimadas</strong>Registros de satélite de 2015 a 2025, com data, satélite, bioma, risco de fogo e FRP (Fire Radiative Power). Em <strong>focos distintos</strong>, as detecções do mesmo incêndio (até 1 km e 24 h) entram uma só vez, pela de maior FRP — é o conjunto que alimenta a superfície de recorrência. Em <strong>detecções</strong>, cada passagem de satélite aparece separadamente.</div>
+            
             <div class="bmr" style="margin-top:8px">
                 <button class="bmb modo-btn on" onclick="setModoFocos('eventos',this)">Focos distintos</button>
                 <button class="bmb modo-btn" onclick="setModoFocos('deteccoes',this)">Detecções</button>
@@ -364,64 +645,61 @@
         </div>
 
         <div class="layer-item" style="position:relative">
-            <div class="layer-header">
-                <label class="layer-toggle"><input type="checkbox" id="tog-heat" checked onchange="toggleHeatmap(this.checked)"><span class="toggle-track"></span></label>
+            <div class="ltr">
+                <label class="tg"><input type="checkbox" id="tog-heat" checked onchange="toggleHeatmap(this.checked)"><span class="trk"></span></label>
                 <span class="layer-icon">🌡️</span><span class="layer-name">Recorrência de Focos</span>
-                <button class="layer-info-btn" onclick="toggleLayerTooltip('tt-heat')">ⓘ</button>
             </div>
-            <div class="layer-tooltip" id="tt-heat"><strong>Recorrência de Focos — superfície de densidade</strong>Densidade dos 702 focos distintos de 2015 a 2025, estimada por núcleo quártico de 1.000 m em SIRGAS 2000 / UTM 23S e recortada em cinco classes de intervalo de retorno. O núcleo vale zero fora do raio: nenhuma mancha nasce a mais de 1 km de um foco real, e os 190 km² em branco são ausência de registro, não resíduo de desenho. A geometria é fixa no território: aproximar ou afastar o mapa não altera o tamanho nem o formato das manchas. Cobre a série inteira e não acompanha o filtro de ano — um ano isolado tem de 6 a 115 focos em 512 km², amostra pequena demais para estimar densidade.</div>
-            <div class="opacity-row">
-                <span class="opacity-label" id="op-heat-val">60%</span>
-                <input type="range" min="0" max="100" value="60" oninput="setHeatOpacity(this.value)">
-            </div>
+            
+            <div class="opr"><label>Opacidade</label><input type="range" min="0" max="100" value="60" oninput="setHeatOpacity(this.value)"><span class="opacity-label" id="op-heat-val">60%</span></div>
             <p class="stat-nota" id="calor-serie" style="display:none">A recorrência continua mostrando <b>a série inteira</b>; o filtro de ano age sobre os focos.</p>
         </div>
 
         <div class="layer-item" style="position:relative">
-            <div class="layer-header">
-                <label class="layer-toggle"><input type="checkbox" id="tog-hidro" checked onchange="toggleHidro(this.checked)"><span class="toggle-track"></span></label>
+            <div class="ltr">
+                <label class="tg"><input type="checkbox" id="tog-hidro" checked onchange="toggleHidro(this.checked)"><span class="trk"></span></label>
                 <span class="layer-icon">💧</span><span class="layer-name">Hidrografia</span>
-                <button class="layer-info-btn" onclick="toggleLayerTooltip('tt-hidro')">ⓘ</button>
             </div>
-            <div class="layer-tooltip" id="tt-hidro"><strong>Hidrografia — Linhas e Polígonos</strong>Rede hidrográfica e corpos d'água do município para referência territorial.</div>
+            
         </div>
 
         <div class="layer-item" style="position:relative">
-            <div class="layer-header">
-                <label class="layer-toggle"><input type="checkbox" id="tog-bacias" checked onchange="toggleLayerPane('pane_BACIAS_HIDROGRAFICAS_4',this.checked)"><span class="toggle-track"></span></label>
+            <div class="ltr">
+                <label class="tg"><input type="checkbox" id="tog-bacias" checked onchange="toggleLayerPane('pane_BACIAS_HIDROGRAFICAS_4',this.checked)"><span class="trk"></span></label>
                 <span class="layer-icon">🔲</span><span class="layer-name">Bacias Hidrográficas</span>
-                <button class="layer-info-btn" onclick="toggleLayerTooltip('tt-bacias')">ⓘ</button>
             </div>
-            <div class="layer-tooltip" id="tt-bacias"><strong>Bacias Hidrográficas — PMBP</strong>As onze bacias do município, com focos, área e densidade próprias. Passe o cursor para ler. A do Lavapés sozinha concentra um terço dos focos da série.</div>
+            
         </div>
 
         <div class="layer-item" style="position:relative">
-            <div class="layer-header">
-                <label class="layer-toggle"><input type="checkbox" id="tog-bairros" checked onchange="toggleLayerPane('pane_BAIRROS_IBGE_7',this.checked)"><span class="toggle-track"></span></label>
+            <div class="ltr">
+                <label class="tg"><input type="checkbox" id="tog-bairros" checked onchange="toggleLayerPane('pane_BAIRROS_IBGE_7',this.checked)"><span class="trk"></span></label>
                 <span class="layer-icon">🏘️</span><span class="layer-name">Bairros (IBGE)</span>
-                <button class="layer-info-btn" onclick="toggleLayerTooltip('tt-bairros')">ⓘ</button>
             </div>
-            <div class="layer-tooltip" id="tt-bairros"><strong>Bairros — IBGE, Censo 2022</strong>Os 60 bairros da divisão do IBGE. Cada um traz focos, área, densidade, variação entre 2015–2019 e 2020–2025, exposição por 10 mil moradores e a composição urbana e rural dos seus setores censitários. Entram como contorno: a cor do mapa pertence à superfície de recorrência.</div>
+            
         </div>
 
         <div class="layer-item" style="position:relative">
-            <div class="layer-header">
-                <label class="layer-toggle"><input type="checkbox" id="tog-limite" checked onchange="toggleLayerPane('pane_LIMITE_MUNICIPAL_8',this.checked)"><span class="toggle-track"></span></label>
+            <div class="ltr">
+                <label class="tg"><input type="checkbox" id="tog-limite" checked onchange="toggleLayerPane('pane_LIMITE_MUNICIPAL_8',this.checked)"><span class="trk"></span></label>
                 <span class="layer-icon">▭</span><span class="layer-name">Perímetro municipal</span>
-                <button class="layer-info-btn" onclick="toggleLayerTooltip('tt-limite')">ⓘ</button>
             </div>
-            <div class="layer-tooltip" id="tt-limite"><strong>Perímetro municipal</strong>Limite de Bragança Paulista, 512,5 km². Todas as densidades deste mapa usam essa área como referência.</div>
+            
         </div>
 
         <div class="layer-item">
-            <div class="layer-header">
-                <label class="layer-toggle"><input type="checkbox" id="tog-base" checked onchange="toggleBasemapLayer(this.checked)"><span class="toggle-track"></span></label>
+            <div class="ltr">
+                <label class="tg"><input type="checkbox" id="tog-base" checked onchange="toggleBasemapLayer(this.checked)"><span class="trk"></span></label>
                 <span class="layer-icon">🛰️</span><span class="layer-name">Imagem de fundo</span>
             </div>
-            <div class="opacity-row">
-                <span class="opacity-label" id="op-base-val">70%</span>
-                <input type="range" min="0" max="100" value="70" oninput="setBasemapOpacity(this.value)">
-            </div>
+            <div class="opr"><label>Opacidade</label><input type="range" min="0" max="100" value="70" oninput="setBasemapOpacity(this.value)"><span class="opacity-label" id="op-base-val">70%</span></div>
+        </div>
+    </div>
+<div class="panel-section">
+        <p class="section-label">Mapa base</p>
+        <div class="bmr">
+            <button class="bmb" onclick="setBasemap('dark')" id="bm-dark">Escuro</button>
+            <button class="bmb" onclick="setBasemap('osm')" id="bm-osm">Mapa</button>
+            <button class="bmb on" onclick="setBasemap('satellite')" id="bm-satellite">Satélite</button>
         </div>
     </div>
 
@@ -453,20 +731,20 @@
     </div>
     <div class="panel-section">
         <p class="section-label">Legenda do mapa</p>
-        <p style="font-size:9px;color:var(--text-muted);margin:0 0 6px;font-family:'Raleway',sans-serif">Foco de queimada — tamanho proporcional ao FRP (Fire Radiative Power). Anel tracejado: detecção sem FRP no extrato do INPE.</p>
+        <p style="font-size:9px;color:var(--muted);margin:0 0 6px;font-family:'Raleway',sans-serif">Foco de queimada — tamanho proporcional ao FRP (Fire Radiative Power). Anel tracejado: detecção sem FRP no extrato do INPE.</p>
         <div style="display:flex;align-items:center;gap:10px;padding-left:2px">
 <div class="legend-row"><div style="width:6px;height:6px;border-radius:50%;background:#ff6b00;border:1px solid rgba(0,0,0,0.4);flex-shrink:0;margin:0 3px"></div>FRP baixo</div>
 <div class="legend-row"><div style="width:9px;height:9px;border-radius:50%;background:#ff6b00;border:1px solid rgba(0,0,0,0.4);flex-shrink:0;margin:0 1px"></div>FRP médio</div>
 <div class="legend-row"><div style="width:12px;height:12px;border-radius:50%;background:#ff6b00;border:1px solid rgba(0,0,0,0.4);flex-shrink:0;margin:0 0px"></div>FRP alto</div>
         </div>
         <div class="legend-row" style="margin-top:6px"><div style="width:11px;height:11px;border-radius:50%;background:rgba(255,107,0,0.35);border:1px dashed rgba(255,255,255,0.85);flex-shrink:0"></div>Sem FRP no extrato</div>
-        <p style="font-size:9px;color:var(--text-muted);margin:12px 0 5px;font-family:'Raleway',sans-serif">Recorrência de focos — intervalo esperado entre dois focos num mesmo km², pela taxa observada em 2015–2025.</p>
+        <p style="font-size:9px;color:var(--muted);margin:12px 0 5px;font-family:'Raleway',sans-serif">Recorrência de focos — intervalo esperado entre dois focos num mesmo km², pela taxa observada em 2015–2025.</p>
         <div class="legend-row"><div class="sw-calor" style="background:#b5161a"></div>Crítica — 1 a cada 2 anos ou menos</div>
         <div class="legend-row"><div class="sw-calor" style="background:#f04b1e"></div>Muito alta — 1 a cada 2 a 3 anos</div>
         <div class="legend-row"><div class="sw-calor" style="background:#ff8c00"></div>Alta — 1 a cada 3 a 5 anos</div>
         <div class="legend-row"><div class="sw-calor" style="background:#ffc14d"></div>Moderada — 1 a cada 5 a 10 anos</div>
         <div class="legend-row"><div class="sw-calor" style="background:#ffe79a"></div>Baixa — 1 a cada 10 a 20 anos</div>
-        <p style="font-size:9px;color:var(--text-muted);margin:5px 0 0;font-family:'Raleway',sans-serif;font-style:italic">Os 190 km² sem cor estão a mais de 1 km de qualquer foco ou abaixo de 1 a cada 20 anos por km² — além do que onze anos de série sustentam.</p>
+        <p style="font-size:9px;color:var(--muted);margin:5px 0 0;font-family:'Raleway',sans-serif;font-style:italic">Os 190 km² sem cor estão a mais de 1 km de qualquer foco ou abaixo de 1 a cada 20 anos por km² — além do que onze anos de série sustentam.</p>
         <div class="legend-row" style="margin-top:6px"><div class="legend-line" style="background:rgba(34,108,220,1);height:1.5px"></div>Hidrografia</div>
         <div class="legend-row"><div class="legend-line" style="background:rgba(34,108,220,0.8);height:2px;border-top:1px dashed rgba(34,108,220,1)"></div>Bacias Hidrográficas</div>
     </div>
@@ -510,7 +788,7 @@
 
         var map = L.map('map', {
             zoomControl:false, maxZoom:28, minZoom:1
-        }).fitBounds([[-23.0530,-46.7220],[-22.8210,-46.4050]]);
+        }).fitBounds([[-23.060938790319344,-46.75263785827507],[-22.81229695571768,-46.373725103663745]]);
         var hash = new L.Hash(map);
         map.attributionControl.setPrefix('<a href="https://github.com/qgis2web/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
         var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
@@ -852,9 +1130,9 @@ setBasemap('satellite');
 
 // ── SIDEBAR ──────────────────────────────────────────────
 function _qRedimensiona(){ setTimeout(function(){ if(map&&map.invalidateSize) map.invalidateSize(); }, 320); }
-function toggleSidebar() { document.getElementById('sidebar').classList.toggle('collapsed'); _qRedimensiona(); }
+function toggleSidebar() { document.getElementById('sb').classList.toggle('hidden'); _qRedimensiona(); }
 function toggleLegenda() { var el=document.getElementById('rb'); if(!el) return;
-  el.classList.toggle('collapsed'); _qRedimensiona(); }
+  el.classList.toggle('hidden'); _qRedimensiona(); }
 window.toggleLegenda = toggleLegenda;
 
 // ── BOTTOM BAR ────────────────────────────────────────────
@@ -1642,5 +1920,371 @@ inteiro marca 0,125 — e a regua de comparacao de todas as tabelas.
      faixa de 30 m a densidade e 0,067 focos/km2/ano, metade da media
      municipal. As APPs nao concentram queimadas aqui.
 ──────────────────────────────────────────────────────── -->
+
+<script>
+/* ─── NOTAS PD ─── sem prosa explicativa nos paineis ─────────────────
+   As notas de leitura ("O que este mapa mede", "Como a densidade e
+   calculada", "Nota metodologica") e as legendas de prosa presas a um
+   item saem dos mapas. Lugar delas e o relatorio; se um dia houver
+   cartao de abertura, voltam por la. O texto continua nos arquivos -
+   nada foi apagado do codigo, como no botao Exportar.
+
+   Por que em tempo de execucao, e nao cortando o HTML: quinze dos
+   dezesseis blocos NAO sao HTML estatico. Sao montados dentro de
+   strings de JS, concatenadas (' + ' + '), e a legenda se reconstroi a
+   cada troca de indicador, de escala ou de tema. Cortar a string
+   quebra o mapa - foi o que derrubou o censo quando se removeu a
+   medicao. Entao nao se mexe na fabrica: mexe-se no que ela produz, e
+   de novo a cada vez que ela produz.
+
+   E ESCONDE, NAO REMOVE. Tirar o elemento do DOM quebrou onze mapas:
+   o codigo deles escreve de volta nesses elementos ao trocar de
+   indicador - algo como q('.hint').textContent = ... - e com o
+   elemento fora o seletor devolve null. Mesmo defeito que derrubou o
+   censo quando se removeu o #addr-suggestions. Escondido, o codigo
+   continua escrevendo num elemento que existe; so ninguem o ve.
+
+   FICA de proposito, e nao e esquecimento:
+     .sel-vazio / .info-vazio  o estado vazio da caixa de informacao.
+                               Sem ele a caixa fica em branco, sem
+                               dizer que e para passar o cursor.
+     a definicao do simbolo    "tamanho proporcional ao FRP" e legenda:
+                               sem ela nao se decifra o circulo.
+*/
+(function () {
+  var CLASSES = ['note', 'hint', 'an-nota', 'stat-nota', 'frp-warning',
+                 'callout', 'info-nota'];
+  var TITULOS = /^(o que (este mapa|o ipvs)|como a densidade|sobre (o dado|os percentuais)|nota metodol|este dado nao e salario|este dado não é salário|barretos nao aparece|barretos não aparece|recorte$)/i;
+  var GUARDA = /(sel-vazio|info-vazio)/;
+
+  function texto(e) {
+    return (e.textContent || '').trim().replace(/\s+/g, ' ');
+  }
+
+  /* Sem trava de "ja tratei": o queimadas REEXIBE a nota quando se liga
+     a camada de recorrencia, com style.display proprio. Com trava, ela
+     voltava e ficava. Entao reaplica-se sempre que estiver visivel -
+     custa nada, e e o unico jeito de ganhar de um codigo que insiste. */
+  function esconde(e) {
+    if (e.style.display === 'none') return 0;
+    e.setAttribute('data-nota-pd', '1');
+    e.style.display = 'none';
+    return 1;
+  }
+
+  function limpa(raiz) {
+    if (!raiz) return 0;
+    var n = 0;
+    CLASSES.forEach(function (c) {
+      var l = raiz.querySelectorAll('.' + c);
+      for (var i = 0; i < l.length; i++) {
+        if (GUARDA.test(String(l[i].className))) continue;
+        n += esconde(l[i]);
+      }
+    });
+    /* os blocos de fecho nao tem classe: sao <div> com estilo embutido
+       cujo primeiro filho e o titulo em <b>. Identifica-se pelo titulo. */
+    var cand = raiz.querySelectorAll('div, section, p');
+    for (var j = 0; j < cand.length; j++) {
+      var e = cand[j], h = e.firstElementChild;
+      if (!h || (h.tagName !== 'B' && h.tagName !== 'STRONG')) continue;
+      if (!TITULOS.test(texto(h))) continue;
+      if (GUARDA.test(String(e.className))) continue;
+      n += esconde(e);
+    }
+    return n;
+  }
+
+  function roda() {
+    ['rb', 'sb'].forEach(function (id) { limpa(document.getElementById(id)); });
+  }
+
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', roda);
+  else roda();
+  setTimeout(roda, 400);
+  setTimeout(roda, 1400);
+
+  /* a legenda se reconstroi a cada troca de controle E a cada hover:
+     observar e reaplicar. O observador fica desligado durante a
+     propria limpeza, senao ele se ve esconder e entra em laco.
+
+     O "sujo" existe porque a primeira versao PERDIA o que chegava
+     nessa janela. Com o cursor correndo sobre os poligonos a legenda
+     se refaz varias vezes por segundo, e as reconstrucoes que caiam
+     enquanto o observador estava desligado nunca eram processadas: a
+     nota reaparecia e ficava. Agora a janela e anotada e reprocessada
+     logo em seguida. */
+  var ligado = true, sujo = false;
+  var obs = new MutationObserver(function () {
+    if (!ligado) { sujo = true; return; }
+    ligado = false;
+    roda();
+    setTimeout(function () {
+      ligado = true;
+      if (sujo) { sujo = false; roda(); }
+    }, 0);
+  });
+  ['rb', 'sb'].forEach(function (id) {
+    var e = document.getElementById(id);
+    if (e) obs.observe(e, { childList: true, subtree: true,
+                            attributes: true,
+                            attributeFilter: ['style', 'class'] });
+  });
+})();
+</script>
+
+<script>
+/* ─── PAINEL PD ─── tres padroes do painel ───────────────────────────
+   a) o cabecalho do painel de legenda e sempre "Legenda e informacoes";
+   b) lista suspensa no painel de controles vira grupo de botoes;
+   c) o aviso de leitura travada nao aparece.
+
+   Em tempo de execucao, pela mesma razao do NOTAS PD: nove mapas
+   ESCREVEM no titulo da legenda em JS (o renda poe o nome da variavel
+   la, o infrabasica poe o indicador), e o subtema do mapa01 so e
+   preenchido depois que o dado carrega. Corrigir o HTML nao adianta:
+   o codigo sobrescreve logo em seguida.
+*/
+(function () {
+  var TITULO = 'Legenda e informações';
+  var TRAVA = /legenda travada|leitura travada|travado\.\s*clique no mapa/i;
+
+  /* ── a) titulo do painel de legenda ───────────────────────────── */
+  function titulo() {
+    var rb = document.getElementById('rb');
+    if (!rb) return;
+    var h = rb.querySelector('#rb-t') ||
+            rb.querySelector('.rb-head, .pane-h, .pd-ph, .sb-head');
+    if (h && h.textContent.trim() !== TITULO) h.textContent = TITULO;
+  }
+
+  /* ── b) lista suspensa -> botoes ──────────────────────────────────
+     O <select> FICA no DOM, escondido. O codigo dos mapas le
+     this.value, repovoa as <option> e as vezes troca o selecionado
+     sozinho; tirar o elemento quebraria tudo isso. Os botoes so
+     empurram o valor e disparam o change - o inline onchange do
+     proprio mapa continua respondendo. */
+  function botoes(sel) {
+    var cx = sel._pdBox;
+    if (!cx) {
+      cx = document.createElement('div');
+      cx.className = 'var-btns pd-sel-btns';
+      sel.parentNode.insertBefore(cx, sel.nextSibling);
+      sel.style.display = 'none';
+      sel._pdBox = cx;
+      sel.addEventListener('change', function () { marca(sel); });
+    }
+    var ops = [].slice.call(sel.options);
+    var assin = ops.map(function (o) { return o.value + '\u0001' + o.text; }).join('\u0002');
+    if (cx._assin === assin) { marca(sel); return; }
+    cx._assin = assin;
+    cx.innerHTML = '';
+    ops.forEach(function (o) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'var-b';
+      b.textContent = o.text;
+      b.setAttribute('data-v', o.value);
+      b.onclick = function () {
+        sel.value = o.value;
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+        marca(sel);
+      };
+      cx.appendChild(b);
+    });
+    marca(sel);
+  }
+
+  function marca(sel) {
+    var cx = sel._pdBox;
+    if (!cx) return;
+    [].forEach.call(cx.children, function (b) {
+      if (b.getAttribute('data-v') === sel.value) b.classList.add('on');
+      else b.classList.remove('on');
+    });
+  }
+
+  function listas() {
+    ['sb', 'rb'].forEach(function (id) {
+      var p = document.getElementById(id);
+      if (!p) return;
+      [].forEach.call(p.querySelectorAll('select'), function (s) {
+        if (s.options.length) botoes(s);
+      });
+    });
+  }
+
+  /* ── c) aviso de leitura travada ──────────────────────────────── */
+  function trava() {
+    [].forEach.call(document.querySelectorAll('.iz-trava'), function (e) {
+      if (e.style.display !== 'none') e.style.display = 'none';
+    });
+    ['rb', 'sb'].forEach(function (id) {
+      var p = document.getElementById(id);
+      if (!p) return;
+      [].forEach.call(p.querySelectorAll('div, p, span'), function (e) {
+        if (e.children.length) return;
+        if (!TRAVA.test(e.textContent || '')) return;
+        if (e.style.display !== 'none') e.style.display = 'none';
+      });
+    });
+  }
+
+  /* ── d) a linha de opacidade alinha com a linha de camada ───────
+     Nao da para resolver por classe: o recuo mora na secao em cinco
+     mapas e na propria linha em sete, e o mesmo nome de classe
+     aparece nos dois casos. Entao copia-se o recuo da irma. */
+  function opacidade() {
+    var p = document.getElementById('sb');
+    if (!p) return;
+    [].forEach.call(p.querySelectorAll('.opr, .opacity-row'), function (o) {
+      var sec = (o.closest &&
+                 o.closest('.panel-section, .sec, .sb-section')) || o.parentNode;
+      var ltr = sec && sec.querySelector ? sec.querySelector('.ltr') : null;
+      if (!ltr) return;
+      var e = getComputedStyle(ltr);
+      if (o.style.paddingLeft !== e.paddingLeft) {
+        o.style.paddingLeft = e.paddingLeft;
+        o.style.paddingRight = e.paddingRight;
+      }
+    });
+  }
+
+  function roda() { titulo(); listas(); trava(); opacidade(); }
+
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', roda);
+  else roda();
+  setTimeout(roda, 400);
+  setTimeout(roda, 1400);
+
+  /* mesmo cuidado do NOTAS PD: o que mutar enquanto o observador
+     estiver desligado fica anotado e e reprocessado. */
+  var ligado = true, sujo = false;
+  var obs = new MutationObserver(function () {
+    if (!ligado) { sujo = true; return; }
+    ligado = false;
+    roda();
+    setTimeout(function () {
+      ligado = true;
+      if (sujo) { sujo = false; roda(); }
+    }, 0);
+  });
+  ['rb', 'sb'].forEach(function (id) {
+    var e = document.getElementById(id);
+    if (e) obs.observe(e, { childList: true, subtree: true,
+                            characterData: true,
+                            attributes: true, attributeFilter: ['style'] });
+  });
+})();
+</script>
+
+<script>
+/* ─── ESCALA PD (2/2) ─── barra de escala e rodape de zoom/coordenadas
+   Monta o que faltar. Os quatro mapas que ja tinham passam batido: as
+   guardas abaixo so criam o que nao existe, e o CSS do bloco PADRAO PD
+   deixa os dezessete com a mesma aparencia. */
+(function () {
+  function achaMapa() {
+    if (typeof map !== 'undefined' && map && map.getZoom) return map;
+    var l = window.__pdMapas || [];
+    for (var i = l.length - 1; i >= 0; i--) {
+      if (l[i] && typeof l[i].getZoom === 'function') return l[i];
+    }
+    return null;
+  }
+  function monta() {
+    var mp = achaMapa();
+    if (!mp) return false;
+    var cont = mp.getContainer ? mp.getContainer() : null;
+    if (!cont) return false;
+
+    /* rodape: Lat/Lng a esquerda, Zoom a direita */
+    var bar = document.getElementById('bottom-bar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'bottom-bar';
+      bar.innerHTML = '<span id="coords-display">&#8212;</span>'
+                    + '<span id="zoom-display">Zoom: &#8212;</span>';
+      /* dentro do #map-wrap, como no censo2022: e o que garante que ele
+         ocupe so a faixa do mapa, sem painel por cima */
+      (document.getElementById('map-wrap') || cont).appendChild(bar);
+    }
+
+    /* Barra de escala, metrica. Nao basta checar se existe: varios mapas
+       ja tinham uma, mas dentro do canto escondido - existia e nao
+       aparecia. Entao: cria se faltar e, exista ou nao, reposiciona. */
+    var jaTem = cont.querySelector('.leaflet-control-scale');
+    if (window.L && L.control && L.control.scale && !jaTem) {
+      try {
+        var ctl = L.control.scale({ position: 'bottomleft', imperial: false });
+        ctl.addTo(mp);
+        /* Varios mapas escondem o canto inferior esquerdo do Leaflet
+           (.leaflet-bottom.leaflet-left com display:none) para suprimir
+           os controles padrao. A regua ia para la: existia, com o texto
+           certo, e nao aparecia. Entao ela sai do canto e passa a ser
+           filha do proprio contenedor do mapa, posicionada pelo CSS do
+           bloco PADRAO PD. */
+      } catch (e) { }
+    }
+    /* tira a regua do canto escondido e prende no contenedor do mapa */
+    var esc = cont.querySelector('.leaflet-control-scale');
+    if (esc && !esc.classList.contains('pd-escala')) {
+      esc.classList.add('pd-escala');
+      cont.appendChild(esc);
+    }
+    /* A regua nasce VAZIA se o contenedor ainda nao tem tamanho: o Leaflet
+       so a recalcula quando o mapa se move. Um 'move' de mentira resolve -
+       ele nao muda a vista, so avisa os ouvintes. */
+    [200, 800, 2000].forEach(function (ms) {
+      setTimeout(function () { try { mp.fire('move'); } catch (e) { } }, ms);
+    });
+
+    /* Recolher um painel muda a largura do #map-wrap. O Leaflet precisa
+       ser avisado, senao o mapa fica com o tamanho antigo e os tiles
+       param na metade. */
+    function reajusta() { try { mp.invalidateSize(false); } catch (e) { } }
+    window.addEventListener('resize', reajusta);
+    ['#sb', '#rb', '#sidebar', '#pd-sidebar'].forEach(function (sel) {
+      var el = document.querySelector(sel);
+      if (el) el.addEventListener('transitionend', reajusta);
+    });
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest) return;
+      if (!e.target.closest('#pd-panel, #pd-legenda, #sidebar-toggle')) return;
+      var n = 0;
+      var t = setInterval(function () { reajusta(); if (++n > 24) clearInterval(t); }, 25);
+    }, true);
+
+    function escreveZoom() {
+      var e = document.getElementById('zoom-display');
+      if (e) e.textContent = 'Zoom: ' + mp.getZoom();
+    }
+    mp.on('zoomend', escreveZoom);
+    escreveZoom();
+
+    mp.on('mousemove', function (ev) {
+      var d = document.getElementById('coords-display');
+      if (d && ev.latlng) {
+        d.textContent = 'Lat: ' + ev.latlng.lat.toFixed(5)
+                      + '   Lng: ' + ev.latlng.lng.toFixed(5);
+      }
+    });
+    mp.on('mouseout', function () {
+      var d = document.getElementById('coords-display');
+      if (d) d.textContent = '\u2014';
+    });
+    return true;
+  }
+  /* o mapa pode ser criado depois deste script; tenta ate aparecer */
+  if (!monta()) {
+    var n = 0;
+    var t = setInterval(function () {
+      if (monta() || ++n > 60) clearInterval(t);
+    }, 100);
+  }
+})();
+</script>
 </body>
 </html>

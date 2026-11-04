@@ -3,814 +3,875 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>GeoPortal — Prefeitura de Bragança Paulista</title>
+    <title>Revis&#227;o do Plano Diretor &#8212; Bragan&#231;a Paulista</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Raleway:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Raleway:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet">
     <style>
-    :root {
-        --blue-dark:  #01305a;
-        --blue:       #0175bc;
-        --blue-light: #0190e8;
-        --accent:     #FFEF00;
-        --accent2:    #ffe44d;
-        --text:       #ffffff;
-        --muted:      #a8cce8;
-        --border:     rgba(255,255,255,0.10);
-        --card-bg:    rgba(1,48,90,0.72);
-        --card-hover: rgba(1,117,188,0.55);
-    }
-
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html, body {
-        width: 100%; min-height: 100%;
-        font-family: 'Raleway',sans-serif;
-        background: var(--blue-dark);
-        color: var(--text);
-        overflow-x: hidden;
-    }
-
-    /* ── BACKGROUND ──────────────────────────────────── */
-    .bg-layer {
-        position: fixed; inset: 0; z-index: 0;
-        background:
-            radial-gradient(ellipse 120% 80% at 70% 20%, rgba(1,144,232,0.18) 0%, transparent 60%),
-            radial-gradient(ellipse 80% 60% at 10% 80%, rgba(255,239,0,0.07) 0%, transparent 50%),
-            linear-gradient(160deg, #01305a 0%, #012448 60%, #010e1e 100%);
-    }
-    .bg-grid {
-        position: fixed; inset: 0; z-index: 0;
-        background-image:
-            linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
-        background-size: 48px 48px;
-        pointer-events: none;
-    }
-    /* Mapa decorativo fundo */
-    .bg-map-lines {
-        position: fixed; inset: 0; z-index: 0;
-        opacity: 0.04;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cpath d='M0 200 Q100 150 200 200 T400 200' stroke='%23fff' fill='none' stroke-width='1'/%3E%3Cpath d='M0 150 Q100 100 200 150 T400 150' stroke='%23fff' fill='none' stroke-width='0.5'/%3E%3Cpath d='M0 250 Q100 200 200 250 T400 250' stroke='%23fff' fill='none' stroke-width='0.5'/%3E%3Ccircle cx='200' cy='200' r='80' stroke='%23fff' fill='none' stroke-width='0.5'/%3E%3Ccircle cx='200' cy='200' r='140' stroke='%23fff' fill='none' stroke-width='0.3'/%3E%3Cline x1='0' y1='0' x2='400' y2='400' stroke='%23fff' stroke-width='0.3'/%3E%3Cline x1='400' y1='0' x2='0' y2='400' stroke='%23fff' stroke-width='0.3'/%3E%3C/svg%3E");
-        background-size: 400px 400px;
-        pointer-events: none;
-    }
-
-    /* ── CONTEÚDO ─────────────────────────────────────── */
-    .wrapper {
-        position: relative; z-index: 1;
-        min-height: 100vh;
-        display: flex;
-        flex-direction: column;
-    }
-
-    /* ── HEADER ───────────────────────────────────────── */
-    header {
-        padding: 28px 48px 0;
-        display: flex;
-        align-items: center;
-        gap: 20px;
-        animation: fadeDown 0.7s ease both;
-    }
-    .logo-mark {
-        width: 44px; height: 44px;
-        background: var(--blue);
-        border: 2px solid var(--accent);
-        border-radius: 10px;
-        display: flex; align-items: center; justify-content: center;
-        font-family: 'Outfit',sans-serif;
-        font-size: 18px; font-weight: 800;
-        color: var(--accent);
-        flex-shrink: 0;
-        box-shadow: 0 0 24px rgba(255,239,0,0.2);
-    }
-    .logo-text h1 {
-        font-family: 'Outfit',sans-serif;
-        font-size: 13px; font-weight: 700;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        color: var(--text);
-    }
-    .logo-text p {
-        font-size: 11px; color: var(--muted);
-        font-weight: 300; letter-spacing: 0.04em;
-    }
-    .header-sep { flex: 1; }
-    .header-tag {
-        font-family: 'Outfit',sans-serif;
-        font-size: 10px; font-weight: 600;
-        color: var(--accent);
-        border: 1px solid rgba(255,239,0,0.35);
-        border-radius: 20px;
-        padding: 4px 12px;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-    }
-
-    /* ── HERO ─────────────────────────────────────────── */
-    .hero {
-        padding: 64px 48px 48px;
-        max-width: 680px;
-        animation: fadeUp 0.8s 0.15s ease both;
-    }
-    .hero-eyebrow {
-        display: inline-flex; align-items: center; gap: 8px;
-        font-size: 11px; font-weight: 500;
-        color: var(--accent);
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        margin-bottom: 16px;
-    }
-    .hero-eyebrow::before {
-        content: '';
-        display: block; width: 24px; height: 2px;
-        background: var(--accent);
-        border-radius: 1px;
-    }
-    .hero h2 {
-        font-family: 'Raleway',sans-serif;
-        font-size: clamp(26px, 3.8vw, 44px);
-        font-weight: 900;
-        line-height: 1.15;
-        color: var(--text);
-        margin-bottom: 16px;
-        letter-spacing: -0.01em;
-    }
-    .hero h2 em {
-        font-style: normal;
-        color: var(--accent);
-    }
-    .hero p {
-        font-size: 14px; color: var(--muted);
-        line-height: 1.7; max-width: 520px;
-    }
-
-    /* ── STATS BAR ────────────────────────────────────── */
-    .stats-bar {
-        display: flex; gap: 32px;
-        padding: 0 48px 48px;
-        animation: fadeUp 0.8s 0.25s ease both;
-    }
-    .stat {
-        display: flex; flex-direction: column; gap: 2px;
-    }
-    .stat-num {
-        font-family: 'Raleway',sans-serif;
-        font-size: 22px; font-weight: 900;
-        color: var(--accent);
-        letter-spacing: -0.02em;
-    }
-    .stat-label {
-        font-size: 10px; color: var(--muted);
-        letter-spacing: 0.06em; text-transform: uppercase;
-    }
-
-    /* ── DIVIDER ─────────────────────────────────────── */
-    .divider {
-        margin: 0 48px;
-        border: none;
-        border-top: 1px solid var(--border);
-        animation: fadeUp 0.8s 0.3s ease both;
-    }
-
-    /* ── SECTION TITLE ───────────────────────────────── */
-    .section-head {
-        padding: 40px 48px 24px;
-        display: flex; align-items: baseline; gap: 16px;
-        animation: fadeUp 0.8s 0.35s ease both;
-    }
-    .section-head h3 {
-        font-family: 'Outfit',sans-serif;
-        font-size: 11px; font-weight: 700;
-        letter-spacing: 0.12em; text-transform: uppercase;
-        color: var(--muted);
-    }
-    .section-head .line {
-        flex: 1; height: 1px;
-        background: var(--border);
-    }
-    .section-head .count {
-        font-size: 11px; color: var(--muted);
-    }
-
-    /* ── CARDS GRID ──────────────────────────────────── */
-    .cards-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-        gap: 16px;
-        padding: 0 48px 64px;
-    }
-
-    .map-card {
-        background: var(--card-bg);
-        border: 1px solid var(--border);
-        border-radius: 16px;
-        padding: 28px 24px 24px;
-        cursor: pointer;
-        text-decoration: none;
-        color: inherit;
-        display: flex; flex-direction: column; gap: 12px;
-        position: relative;
-        overflow: hidden;
-        transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s, background 0.2s;
-        backdrop-filter: blur(8px);
-        animation: fadeUp 0.7s ease both;
-    }
-    .map-card:nth-child(1) { animation-delay: 0.4s; }
-    .map-card:nth-child(2) { animation-delay: 0.48s; }
-    .map-card:nth-child(3) { animation-delay: 0.56s; }
-    .map-card:nth-child(4) { animation-delay: 0.64s; }
-    .map-card:nth-child(5) { animation-delay: 0.72s; }
-    .map-card:nth-child(6) { animation-delay: 0.80s; }
-    .map-card:nth-child(7) { animation-delay: 0.88s; }
-    .map-card:nth-child(8) { animation-delay: 0.96s; }
-    .map-card:nth-child(9) { animation-delay: 1.04s; }
-
-    .map-card::before {
-        content: '';
-        position: absolute; inset: 0;
-        background: linear-gradient(135deg, rgba(1,117,188,0.15) 0%, transparent 60%);
-        opacity: 0; transition: opacity 0.2s;
-        pointer-events: none;
-    }
-    .map-card:hover {
-        transform: translateY(-4px);
-        border-color: rgba(255,239,0,0.45);
-        box-shadow: 0 16px 48px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,239,0,0.1);
-        background: var(--card-hover);
-    }
-    .map-card:hover::before { opacity: 1; }
-
-    /* Faixa de cor superior do card */
-    .card-stripe {
-        position: absolute;
-        top: 0; left: 0; right: 0;
-        height: 3px;
-        border-radius: 16px 16px 0 0;
-    }
-
-    .card-icon-wrap {
-        width: 48px; height: 48px;
-        border-radius: 12px;
-        display: flex; align-items: center; justify-content: center;
-        font-size: 22px;
-        flex-shrink: 0;
-        border: 1px solid rgba(255,255,255,0.1);
-    }
-
-    .card-header {
-        display: flex; align-items: flex-start;
-        justify-content: space-between; gap: 8px;
-    }
-
-    .card-badge {
-        font-size: 9px; font-weight: 600;
-        font-family: 'Outfit',sans-serif;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        border-radius: 4px;
-        padding: 3px 7px;
-        flex-shrink: 0;
-        margin-top: 2px;
-    }
-
-    .card-title {
-        font-family: 'Raleway',sans-serif;
-        font-size: 15px; font-weight: 700;
-        color: var(--text);
-        line-height: 1.3;
-        letter-spacing: -0.01em;
-    }
-    .card-subtitle {
-        font-size: 11px; color: var(--muted);
-        font-weight: 500;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-    }
-    .card-desc {
-        font-size: 12px; color: var(--muted);
-        line-height: 1.65; flex: 1;
-    }
-    .card-tags {
-        display: flex; flex-wrap: wrap; gap: 5px;
-    }
-    .tag-pill {
-        font-size: 10px;
-        color: rgba(168,204,232,0.8);
-        background: rgba(1,117,188,0.2);
-        border: 1px solid rgba(1,117,188,0.3);
-        border-radius: 20px;
-        padding: 2px 9px;
-    }
-    .card-footer {
-        display: flex; align-items: center;
-        justify-content: space-between;
-        padding-top: 8px;
-        border-top: 1px solid var(--border);
-    }
-    .card-source {
-        font-size: 10px; color: var(--muted);
-        font-weight: 300;
-    }
-    .card-arrow {
-        width: 28px; height: 28px;
-        background: rgba(255,239,0,0.1);
-        border: 1px solid rgba(255,239,0,0.3);
-        border-radius: 8px;
-        display: flex; align-items: center; justify-content: center;
-        font-size: 13px; color: var(--accent);
-        transition: all 0.15s;
-    }
-    .map-card:hover .card-arrow {
-        background: var(--accent);
-        color: var(--blue-dark);
-        border-color: var(--accent);
-    }
-
-    /* Card "Em breve" */
-    .map-card.soon {
-        opacity: 0.5;
-        cursor: default;
-        pointer-events: none;
-    }
-    .map-card.soon:hover { transform: none; }
-
-    /* ── FOOTER ────────────────────────────────────────── */
-    footer {
-        margin-top: auto;
-        padding: 24px 48px;
-        border-top: 1px solid var(--border);
-        display: flex; align-items: center;
-        gap: 16px;
-        font-size: 10px; color: var(--muted);
-        letter-spacing: 0.04em;
-        animation: fadeUp 0.7s 0.8s ease both;
-    }
-    footer .sep { flex: 1; }
-    footer a { color: var(--muted); text-decoration: none; }
-    footer a:hover { color: var(--accent); }
-
-    /* ── ANIMATIONS ─────────────────────────────────────── */
-    @keyframes fadeUp {
-        from { opacity: 0; transform: translateY(20px); }
-        to   { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes fadeDown {
-        from { opacity: 0; transform: translateY(-12px); }
-        to   { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ── RESPONSIVE ─────────────────────────────────────── */
-    @media (max-width: 640px) {
-        header, .hero, .stats-bar, .divider,
-        .section-head, .cards-grid, footer {
-            padding-left: 20px; padding-right: 20px;
-        }
-        .hero { padding-top: 40px; }
-        .stats-bar { gap: 20px; }
-        .cards-grid { grid-template-columns: 1fr; }
-    }
-    
-/* ── tipografia e cor: textos longos e valores numéricos ──────────────── */
-/* Prosa explicativa em branco: popups, onboarding e notas de rodapé de
-   painel. Cabeçalhos e apontamentos de legenda mantêm o azul claro. */
-.pexp, #obd, .nota, .sel-vazio, .pc-note, #pnl-hint, .bar-sub-long {
-  color: var(--text) !important;
+:root {
+    --blue-dark:  #01305a;
+    --blue:       #0175bc;
+    --blue-light: #0190e8;
+    --accent:     #FFEF00;
+    --accent2:    #ffe44d;
+    --text:       #ffffff;
+    --muted:      #a8cce8;
+    --border:     rgba(255,255,255,0.10);
+    --card-bg:    rgba(1,48,90,0.72);
+    --card-hover: rgba(1,117,188,0.55);
 }
-/* Valores numéricos em legenda: cor fixa de alta legibilidade.
-   A cor da categoria fica no quadradinho e na barra, nunca no número. */
-.bar-lb .v, .rk .p, .li .cnt, .sel-v, .pt td, .pc-v {
-  color: var(--text) !important;
-  font-variant-numeric: tabular-nums;
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+    width: 100%; min-height: 100%;
+    font-family: 'Raleway',sans-serif;
+    background: var(--blue-dark);
+    color: var(--text);
+    overflow-x: hidden;
+}
+
+.bg-layer {
+    position: fixed; inset: 0; z-index: 0;
+    background:
+        radial-gradient(ellipse 120% 80% at 70% 20%, rgba(1,144,232,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 80% 60% at 10% 80%, rgba(255,239,0,0.07) 0%, transparent 50%),
+        linear-gradient(160deg, #01305a 0%, #012448 60%, #010e1e 100%);
+}
+.bg-grid {
+    position: fixed; inset: 0; z-index: 0;
+    background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+}
+.bg-map-lines {
+    position: fixed; inset: 0; z-index: 0;
+    opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cpath d='M0 200 Q100 150 200 200 T400 200' stroke='%23fff' fill='none' stroke-width='1'/%3E%3Cpath d='M0 150 Q100 100 200 150 T400 150' stroke='%23fff' fill='none' stroke-width='0.5'/%3E%3Cpath d='M0 250 Q100 200 200 250 T400 250' stroke='%23fff' fill='none' stroke-width='0.5'/%3E%3Ccircle cx='200' cy='200' r='80' stroke='%23fff' fill='none' stroke-width='0.5'/%3E%3Ccircle cx='200' cy='200' r='140' stroke='%23fff' fill='none' stroke-width='0.3'/%3E%3Cline x1='0' y1='0' x2='400' y2='400' stroke='%23fff' stroke-width='0.3'/%3E%3Cline x1='400' y1='0' x2='0' y2='400' stroke='%23fff' stroke-width='0.3'/%3E%3C/svg%3E");
+    background-size: 400px 400px;
+    pointer-events: none;
+}
+
+.wrapper {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ── HEADER ───────────────────────────────────────── */
+header {
+    padding: 22px 48px 18px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+    animation: fadeDown 0.7s ease both;
+}
+.logo-wrap {
+    display: flex; align-items: center; gap: 14px;
+    text-decoration: none; color: inherit;
+}
+.logo-mark {
+    width: 44px; height: 44px;
+    background: var(--blue);
+    border: 2px solid var(--accent);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Outfit',sans-serif;
+    font-size: 18px; font-weight: 800;
+    color: var(--accent);
+    flex-shrink: 0;
+    box-shadow: 0 0 24px rgba(255,239,0,0.2);
+}
+.logo-text h1 {
+    font-family: 'Outfit',sans-serif;
+    font-size: 13px; font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text);
+}
+.logo-text p {
+    font-size: 11px; color: var(--muted);
+    font-weight: 300; letter-spacing: 0.04em;
+}
+.header-sep { flex: 1; }
+.header-tag {
+    font-family: 'Outfit',sans-serif;
+    font-size: 10px; font-weight: 600;
+    color: var(--accent);
+    border: 1px solid rgba(255,239,0,0.35);
+    border-radius: 20px;
+    padding: 4px 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    flex-shrink: 0;
+}
+
+/* ── HERO ─────────────────────────────────────────── */
+.hero {
+    padding: 56px 48px 40px;
+    max-width: 760px;
+    animation: fadeUp 0.8s 0.15s ease both;
+}
+.hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11px; font-weight: 500;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+}
+.hero-eyebrow::before {
+    content: '';
+    display: block; width: 24px; height: 2px;
+    background: var(--accent);
+    border-radius: 1px;
+}
+.hero h2 {
+    font-family: 'Raleway',sans-serif;
+    font-size: clamp(26px, 3.8vw, 44px);
+    font-weight: 900;
+    line-height: 1.15;
+    color: var(--text);
+    margin-bottom: 16px;
+    letter-spacing: -0.01em;
+}
+.hero h2 em { font-style: normal; color: var(--accent); }
+.hero p {
+    font-size: 14px; color: var(--muted);
+    line-height: 1.7; max-width: 560px;
+}
+.hero .btn { margin-top: 26px; }
+
+/* ── STATS BAR ────────────────────────────────────── */
+.stats-bar {
+    display: flex; gap: 32px; flex-wrap: wrap;
+    padding: 0 48px 44px;
+    animation: fadeUp 0.8s 0.25s ease both;
+}
+.stat { display: flex; flex-direction: column; gap: 2px; }
+.stat-num {
+    font-family: 'Raleway',sans-serif;
+    font-size: 22px; font-weight: 900;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+}
+.stat-label {
+    font-size: 10px; color: var(--muted);
+    letter-spacing: 0.06em; text-transform: uppercase;
+}
+
+.divider {
+    margin: 0 48px;
+    border: none;
+    border-top: 1px solid var(--border);
+}
+
+/* ── SECTION TITLE ───────────────────────────────── */
+.section-head {
+    padding: 44px 48px 22px;
+    display: flex; align-items: baseline; gap: 16px;
+}
+.section-head h3 {
+    font-family: 'Outfit',sans-serif;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted);
+}
+.section-head .line { flex: 1; height: 1px; background: var(--border); }
+.section-head .count { font-size: 11px; color: var(--muted); }
+
+/* ── CARDS GRID ──────────────────────────────────── */
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    padding: 0 48px 48px;
+}
+
+.map-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 24px 24px;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+    display: flex; flex-direction: column; gap: 12px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    backdrop-filter: blur(8px);
+    animation: fadeUp 0.7s ease both;
+    flex: 1;
+}
+.map-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(1,117,188,0.15) 0%, transparent 60%);
+    opacity: 0; transition: opacity 0.2s;
+    pointer-events: none;
+}
+.map-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255,239,0,0.45);
+    box-shadow: 0 16px 48px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,239,0,0.1);
+    background: var(--card-hover);
+}
+.map-card:hover::before { opacity: 1; }
+
+.card-stripe {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 16px 16px 0 0;
+}
+.card-icon-wrap {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+.card-header {
+    display: flex; align-items: flex-start;
+    justify-content: space-between; gap: 8px;
+}
+.card-badge {
+    font-size: 9px; font-weight: 600;
+    font-family: 'Outfit',sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-radius: 4px;
+    padding: 3px 7px;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+.card-title {
+    font-family: 'Raleway',sans-serif;
+    font-size: 15px; font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+}
+.card-subtitle {
+    font-size: 11px; color: var(--muted);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+.card-desc {
+    font-size: 12px; color: var(--muted);
+    line-height: 1.65; flex: 1;
+}
+.card-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.tag-pill {
+    font-size: 10px;
+    color: rgba(168,204,232,0.8);
+    background: rgba(1,117,188,0.2);
+    border: 1px solid rgba(1,117,188,0.3);
+    border-radius: 20px;
+    padding: 2px 9px;
+}
+.card-footer {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+}
+.card-source { font-size: 10px; color: var(--muted); font-weight: 300; }
+.card-arrow {
+    width: 28px; height: 28px;
+    background: rgba(255,239,0,0.1);
+    border: 1px solid rgba(255,239,0,0.3);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; color: var(--accent);
+    transition: all 0.15s;
+}
+.map-card:hover .card-arrow {
+    background: var(--accent);
+    color: var(--blue-dark);
+    border-color: var(--accent);
+}
+.map-card.soon { opacity: 0.5; cursor: default; pointer-events: none; }
+.map-card.soon:hover { transform: none; }
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-12px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ════════ NOVO: componentes do site de revisao ════════ */
+
+/* ── acessibilidade: atalhos de teclado ───────────── */
+.skip {
+    position: absolute; left: -9999px;
+    font-family: 'Outfit',sans-serif; font-size: 11px; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase;
+}
+.skip:focus {
+    position: fixed; left: 10px; top: 10px; z-index: 999;
+    background: var(--accent); color: var(--blue-dark);
+    padding: 10px 16px; border-radius: 8px; text-decoration: none;
+}
+
+/* ── menu ─────────────────────────────────────────── */
+.nav { display: flex; gap: 2px; flex-wrap: wrap; }
+.nav a {
+    font-family: 'Outfit',sans-serif;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted); text-decoration: none;
+    padding: 8px 13px; border-radius: 8px;
+    border: 1px solid transparent;
+    transition: color 0.15s, background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+}
+.nav a:hover { color: var(--accent); background: rgba(255,239,0,0.08); }
+.nav a.on {
+    color: var(--accent);
+    background: rgba(255,239,0,0.12);
+    border-color: rgba(255,239,0,0.3);
+}
+
+/* ── botoes ───────────────────────────────────────── */
+.btn {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-family: 'Outfit',sans-serif;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 13px 22px; border-radius: 10px;
+    text-decoration: none; cursor: pointer;
+    border: 1px solid transparent;
+    transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.15s;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn-p { background: var(--accent); color: var(--blue-dark); }
+.btn-p:hover { background: var(--accent2); }
+.btn-s { color: var(--accent); border-color: rgba(255,239,0,0.35); }
+.btn-s:hover { background: rgba(255,239,0,0.1); border-color: var(--accent); }
+
+/* ── faixa de etapas ──────────────────────────────── */
+.etapas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+    padding: 0 48px 48px;
+}
+.etapa {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    background: var(--card-bg);
+    display: flex; flex-direction: column; gap: 6px;
+}
+.etapa.on {
+    border-color: rgba(255,239,0,0.45);
+    background: var(--card-hover);
+    box-shadow: 0 0 0 1px rgba(255,239,0,0.1);
+}
+.etapa .n {
+    font-family: 'Outfit',sans-serif;
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted);
+}
+.etapa.on .n { color: var(--accent); }
+.etapa .t {
+    font-family: 'Raleway',sans-serif;
+    font-size: 14px; font-weight: 700; line-height: 1.3;
+}
+.etapa .s { font-size: 11px; color: var(--muted); line-height: 1.6; }
+.etapa .agora {
+    font-family: 'Outfit',sans-serif;
+    font-size: 9px; font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--blue-dark);
+    background: var(--accent); border-radius: 4px;
+    padding: 2px 7px; align-self: flex-start; margin-top: 2px;
+}
+
+/* ── bloco de chamada ─────────────────────────────── */
+.chamada {
+    margin: 0 48px 16px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 26px 30px;
+    background: var(--card-bg);
+    display: flex; align-items: center; gap: 28px; flex-wrap: wrap;
+    backdrop-filter: blur(8px);
+}
+.chamada .tx { flex: 1; min-width: 240px; }
+.chamada h4 {
+    font-family: 'Outfit',sans-serif;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--accent);
+}
+.chamada p {
+    font-size: 13px; color: var(--muted);
+    line-height: 1.7; margin-top: 7px;
+}
+
+/* ── achados em numero ────────────────────────────── */
+.nums {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+    gap: 16px;
+    padding: 0 48px 48px;
+}
+.num {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    background: var(--card-bg);
+    text-decoration: none; color: inherit;
+    display: flex; flex-direction: column; gap: 6px;
+    transition: border-color 0.15s, background 0.15s, transform 0.15s;
+}
+.num:hover {
+    border-color: rgba(255,239,0,0.4);
+    background: var(--card-hover);
+    transform: translateY(-3px);
+}
+.num .v {
+    font-family: 'Raleway',sans-serif;
+    font-size: 28px; font-weight: 900;
+    color: var(--accent); letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+}
+.num .l { font-size: 12px; color: var(--muted); line-height: 1.6; flex: 1; }
+.num .go {
+    font-family: 'Outfit',sans-serif;
+    font-size: 9px; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--accent); margin-top: 6px;
+}
+
+/* ── perguntas e respostas ────────────────────────── */
+.qa {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 16px;
+    padding: 0 48px 48px;
+}
+.qa > a, .qa > div {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    background: var(--card-bg);
+    text-decoration: none; color: inherit;
+    display: flex; flex-direction: column; gap: 8px;
+    transition: border-color 0.15s, background 0.15s;
+}
+.qa > a:hover { border-color: rgba(255,239,0,0.4); background: var(--card-hover); }
+.qa .p {
+    font-family: 'Raleway',sans-serif;
+    font-size: 16px; font-weight: 700; line-height: 1.35;
+}
+.qa .r { font-size: 12px; color: var(--muted); line-height: 1.65; }
+
+/* ── eixo do acervo ───────────────────────────────── */
+.eixo-head {
+    padding: 34px 48px 14px;
+    display: flex; align-items: baseline; gap: 14px;
+}
+.eixo-head h4 {
+    font-family: 'Outfit',sans-serif;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--accent);
+}
+.eixo-head .line { flex: 1; height: 1px; background: var(--border); }
+.eixo-head .count { font-size: 11px; color: var(--muted); }
+
+/* ── card com relatorio por baixo ─────────────────── */
+.card-slot { display: flex; flex-direction: column; animation: fadeUp 0.7s ease both; }
+.card-slot:nth-child(1) { animation-delay: 0.04s; }
+.card-slot:nth-child(2) { animation-delay: 0.10s; }
+.card-slot:nth-child(3) { animation-delay: 0.16s; }
+.card-slot:nth-child(4) { animation-delay: 0.22s; }
+.card-slot:nth-child(5) { animation-delay: 0.28s; }
+.card-rel {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin-top: 9px; padding: 0 2px;
+}
+.card-rel a, .card-rel span {
+    font-size: 10px; color: var(--muted);
+    text-decoration: none;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 5px 10px;
+    transition: color 0.15s, border-color 0.15s;
+}
+.card-rel a:hover { color: var(--accent); border-color: rgba(255,239,0,0.35); }
+.card-rel span { opacity: 0.45; }
+
+/* ── abas ─────────────────────────────────────────── */
+.abas {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    padding: 0 48px 26px;
+}
+.aba {
+    font-family: 'Outfit',sans-serif;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 11px 18px; border-radius: 10px;
+    border: 1px solid var(--border);
+    color: var(--muted); background: transparent;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.aba:hover:not(.on) { color: var(--text); border-color: rgba(255,255,255,0.25); }
+.aba.on {
+    color: var(--accent);
+    border-color: rgba(255,239,0,0.4);
+    background: rgba(255,239,0,0.1);
+}
+.painel-aba { display: none; }
+.painel-aba.on { display: block; }
+
+/* ── item de relatorio ────────────────────────────── */
+.rel-intro { padding: 0 48px 22px; max-width: 760px; }
+.rel-intro h3 {
+    font-family: 'Raleway',sans-serif;
+    font-size: 20px; font-weight: 800; margin-bottom: 10px;
+}
+.rel-intro p { font-size: 13px; color: var(--muted); line-height: 1.75; }
+.rel-list {
+    padding: 0 48px 48px;
+    display: flex; flex-direction: column; gap: 11px;
+}
+.rel-item {
+    display: flex; gap: 18px; align-items: center; flex-wrap: wrap;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 15px 20px;
+    background: var(--card-bg);
+    transition: border-color 0.15s;
+}
+.rel-item:hover { border-color: rgba(255,239,0,0.3); }
+.rel-capa {
+    width: 54px; height: 54px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+.rel-tx { flex: 1; min-width: 210px; }
+.rel-tx .t {
+    font-family: 'Raleway',sans-serif;
+    font-size: 14px; font-weight: 700; line-height: 1.35;
+}
+.rel-tx .s { font-size: 11px; color: var(--muted); margin-top: 3px; }
+.rel-dl { display: flex; gap: 7px; flex-wrap: wrap; }
+.rel-dl a {
+    font-family: 'Outfit',sans-serif;
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--muted); text-decoration: none;
+    border: 1px solid var(--border);
+    border-radius: 7px; padding: 7px 11px;
+    transition: color 0.15s, border-color 0.15s, background 0.15s;
+    white-space: nowrap;
+}
+.rel-dl a:hover {
+    color: var(--accent);
+    border-color: rgba(255,239,0,0.35);
+    background: rgba(255,239,0,0.07);
+}
+.rel-vazio {
+    padding: 34px 48px 60px;
+    font-size: 13px; color: var(--muted); line-height: 1.8;
+    max-width: 640px;
+}
+
+/* ── prosa ────────────────────────────────────────── */
+.prosa { padding: 0 48px 48px; max-width: 780px; }
+.prosa p { font-size: 14px; line-height: 1.85; margin-bottom: 16px; }
+.prosa h4 {
+    font-family: 'Outfit',sans-serif;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--accent);
+    margin: 36px 0 16px;
+}
+.prosa ul { margin: 0 0 18px 20px; }
+.prosa li { font-size: 14px; line-height: 1.8; margin-bottom: 9px; }
+.prosa a { color: var(--accent); }
+
+/* ── linha do tempo ───────────────────────────────── */
+.tl { border-left: 2px solid var(--border); margin: 6px 0 20px 7px; padding-left: 24px; }
+.tl .ev { margin-bottom: 20px; position: relative; }
+.tl .ev::before {
+    content: '';
+    position: absolute; left: -31px; top: 6px;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px rgba(255,239,0,0.15);
+}
+.tl .ano {
+    font-family: 'Outfit',sans-serif;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.08em; color: var(--accent);
+}
+.tl .tt { font-size: 14px; font-weight: 700; margin-top: 2px; }
+.tl .ds { font-size: 12px; color: var(--muted); line-height: 1.7; margin-top: 3px; }
+
+/* ── tabela ───────────────────────────────────────── */
+.tb { width: 100%; border-collapse: collapse; font-size: 12px; }
+.tb th {
+    font-family: 'Outfit',sans-serif;
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted); text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+}
+.tb td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+.tb td.n { text-align: right; color: var(--muted); }
+.tb tr:hover td { background: rgba(255,255,255,0.03); }
+.tb a { color: var(--accent); text-decoration: none; }
+.tb a:hover { text-decoration: underline; }
+.tb-wrap { padding: 0 48px 48px; overflow-x: auto; }
+
+/* ── bloco provisorio ─────────────────────────────── */
+.pend {
+    border-left: 2px dashed rgba(255,239,0,0.4);
+    padding-left: 18px;
+    margin-bottom: 8px;
+}
+.pend::before {
+    content: attr(data-pend);
+    display: block;
+    font-family: 'Outfit',sans-serif;
+    font-size: 9px; font-weight: 700;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: rgba(255,239,0,0.7);
+    margin-bottom: 10px;
+}
+.pend p, .pend li { color: rgba(255,255,255,0.62); }
+.etapa .pend { border-left: none; padding-left: 0; margin: 0; }
+.etapa .pend::before { margin-bottom: 4px; }
+
+/* ── RODAPE ───────────────────────────────────────── */
+.foot {
+    margin-top: auto;
+    border-top: 1px solid var(--border);
+    padding: 40px 48px 0;
+}
+.foot-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 34px;
+}
+.foot-col h5 {
+    font-family: 'Outfit',sans-serif;
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 13px;
+}
+.foot-col a, .foot-col p {
+    display: block;
+    font-size: 11px; color: var(--muted);
+    text-decoration: none; line-height: 2.1;
+}
+.foot-col a:hover { color: var(--accent); }
+.foot-bar {
+    margin-top: 32px;
+    padding: 16px 0 26px;
+    border-top: 1px solid var(--border);
+    display: flex; gap: 16px; flex-wrap: wrap;
+    font-size: 10px; color: var(--muted);
+    letter-spacing: 0.04em;
+}
+.foot-bar .sep { flex: 1; }
+.foot-bar a { color: var(--muted); text-decoration: none; }
+.foot-bar a:hover { color: var(--accent); }
+
+/* ── RESPONSIVO ───────────────────────────────────── */
+@media (max-width: 760px) {
+    header { padding-left: 20px; padding-right: 20px; }
+    .nav { width: 100%; }
+    .header-sep { display: none; }
+}
+@media (max-width: 640px) {
+    .hero, .stats-bar, .divider, .section-head, .cards-grid,
+    .etapas, .nums, .qa, .eixo-head, .abas, .rel-list, .rel-intro,
+    .rel-vazio, .prosa, .tb-wrap, .foot {
+        padding-left: 20px; padding-right: 20px;
+    }
+    .chamada { margin-left: 20px; margin-right: 20px; padding: 22px; }
+    .hero { padding-top: 36px; }
+    .stats-bar { gap: 20px; }
+    .cards-grid { grid-template-columns: 1fr; }
 }
 </style>
 </head>
 <body>
+<a class="skip" href="#conteudo">Ir para o conte&#250;do</a>
+<a class="skip" href="#menu">Ir para o menu</a>
+<a class="skip" href="#rodape">Ir para o rodap&#233;</a>
+
 <div class="bg-layer"></div>
 <div class="bg-grid"></div>
 <div class="bg-map-lines"></div>
 
 <div class="wrapper">
 
-    <!-- HEADER -->
     <header>
-        <div class="logo-mark">BP</div>
-        <div class="logo-text">
-            <h1>GeoPortal Bragança Paulista</h1>
-            <p>Secretaria Municipal de Planejamento</p>
-        </div>
+        <a class="logo-wrap" href="index.html">
+            <div class="logo-mark">BP</div>
+            <div class="logo-text">
+                <h1>Revis&#227;o do Plano Diretor</h1>
+                <p>Bragan&#231;a Paulista &#183; Secretaria Municipal de Planejamento</p>
+            </div>
+        </a>
         <div class="header-sep"></div>
-        <span class="header-tag">WebGIS</span>
+        <nav class="nav" id="menu"><a href="o-que-e.html">O que &#233;?</a><a href="a-revisao.html">A revis&#227;o</a><a href="mapas.html">Mapas</a><a href="relatorios.html">Relat&#243;rios</a><a href="participe.html">Participe</a><a href="dados.html">Dados abertos</a></nav>
+        <span class="header-tag">Etapa 1</span>
     </header>
 
-    <!-- HERO -->
+    <main id="conteudo">
     <div class="hero">
-        <span class="hero-eyebrow">Plataforma de Dados Geoespaciais</span>
-        <h2>Mapas <em>temáticos</em><br>do município</h2>
-        <p>Explore dados territoriais, sociais e urbanísticos de Bragança Paulista de forma interativa. Selecione um tema abaixo para abrir o visualizador correspondente.</p>
+        <span class="hero-eyebrow">Etapa 1 &#183; Leitura T&#233;cnica Socioterritorial</span>
+        <h2>vamos entender a revis&#227;o do<br><em>Plano Diretor</em> de Bragan&#231;a?</h2>
+        <p>O Plano Diretor &#233; a lei que organiza o crescimento da cidade. Esta p&#225;gina acompanha a revis&#227;o do plano de Bragan&#231;a Paulista e re&#250;ne, abertos a qualquer pessoa, os mapas e os relat&#243;rios produzidos em cada etapa.</p>
+        <a class="btn btn-p" href="o-que-e.html">O que &#233; o Plano Diretor?</a>
     </div>
 
-    <!-- STATS -->
     <div class="stats-bar">
-        <div class="stat">
-            <span class="stat-num">16</span>
-            <span class="stat-label">Temas disponíveis</span>
-        </div>
-        <div class="stat">
-            <span class="stat-num">60+</span>
-            <span class="stat-label">Camadas ativas</span>
-        </div>
-        <div class="stat">
-            <span class="stat-num">2018–26</span>
-            <span class="stat-label">Dados atualizados</span>
-        </div>
+        <div class="stat"><span class="stat-num">17</span><span class="stat-label">Mapas interativos</span></div>
+        <div class="stat"><span class="stat-num">89</span><span class="stat-label">Camadas de dados</span></div>
+        <div class="stat"><span class="stat-num">15</span><span class="stat-label">Relat&#243;rios t&#233;cnicos</span></div>
+        <div class="stat"><span class="stat-num">2018&#8211;26</span><span class="stat-label">Per&#237;odo dos dados</span></div>
     </div>
 
-    <hr class="divider">
-
-    <!-- SEÇÃO MAPAS -->
     <div class="section-head">
-        <h3>Mapas disponíveis</h3>
+        <h3>Onde estamos</h3>
         <div class="line"></div>
-        <span class="count">16 visualizadores</span>
+        <span class="count">Etapa 1 de 4</span>
+    </div>
+    <div class="etapas">
+        <div class="etapa on"><span class="n">Etapa 1</span><span class="agora">Em curso</span><div class="t">Leitura T&#233;cnica Socioterritorial</div><div class="s">Levantamento e sistematiza&#231;&#227;o das bases territoriais, sociais e urban&#237;sticas do munic&#237;pio.</div></div>
+        <div class="etapa"><span class="n">Etapa 2</span><div class="pend" data-pend="Texto provis&#243;rio &#183; nome e escopo da Etapa 2"><div class="t">Lorem ipsum dolor</div><div class="s">Consectetur adipiscing elit, sed do eiusmod tempor incididunt.</div></div></div>
+        <div class="etapa"><span class="n">Etapa 3</span><div class="pend" data-pend="Texto provis&#243;rio &#183; nome e escopo da Etapa 3"><div class="t">Lorem ipsum dolor</div><div class="s">Consectetur adipiscing elit, sed do eiusmod tempor incididunt.</div></div></div>
+        <div class="etapa"><span class="n">Etapa 4</span><div class="pend" data-pend="Texto provis&#243;rio &#183; nome e escopo da Etapa 4"><div class="t">Lorem ipsum dolor</div><div class="s">Consectetur adipiscing elit, sed do eiusmod tempor incididunt.</div></div></div>
     </div>
 
-    <div class="cards-grid">
+    <div class="section-head">
+        <h3>Produtos da Etapa 1</h3>
+        <div class="line"></div>
+        <span class="count">17 mapas &#183; 15 relat&#243;rios</span>
+    </div>
 
-        <!-- CENSO 2022 -->
-        <a class="map-card" href="censo2022/index.html">
-            <div class="card-stripe" style="background: linear-gradient(90deg, #3db87a, #0b803f);"></div>
-            <div class="card-header">
-                <div class="card-icon-wrap" style="background: rgba(61,184,122,0.12);">🏘️</div>
-                <span class="card-badge" style="background:rgba(61,184,122,0.15);color:#3db87a;border:1px solid rgba(61,184,122,0.3);">IBGE</span>
-            </div>
-            <div>
-                <div class="card-subtitle">Dados Demográficos</div>
-                <div class="card-title">Censo 2022</div>
-            </div>
-            <div class="card-desc">Distribuição populacional por setores censitários — domicílios, moradores, faixa etária e tipos de habitação.</div>
-            <div class="card-tags">
-                <span class="tag-pill">Setores Censitários</span>
-                <span class="tag-pill">Domicílios</span>
-                <span class="tag-pill">População</span>
-            </div>
-            <div class="card-footer">
-                <span class="card-source">Fonte: IBGE · 2022</span>
-                <div class="card-arrow">→</div>
-            </div>
-        </a>
+    <div class="chamada">
+        <div class="tx">
+            <h4>Mapas da Leitura T&#233;cnica</h4>
+            <p>17 mapas interativos e 89 camadas de dados sobre popula&#231;&#227;o, trabalho, uso do solo, habita&#231;&#227;o, infraestrutura e ambiente. Cada mapa abre no navegador, sem instala&#231;&#227;o, e traz o relat&#243;rio t&#233;cnico correspondente.</p>
+        </div>
+        <a class="btn btn-s" href="mapas.html">Ver os mapas &#8594;</a>
+    </div>
 
-        
+    <div class="chamada">
+        <div class="tx">
+            <h4>Relat&#243;rios t&#233;cnicos</h4>
+            <p>15 relat&#243;rios de leitura e diagn&#243;stico, um por tema, com a metodologia, as fontes e a interpreta&#231;&#227;o dos dados que est&#227;o nos mapas.</p>
+        </div>
+        <a class="btn btn-s" href="relatorios.html">Ver os relat&#243;rios &#8594;</a>
+    </div>
 
-        
+    <div class="section-head">
+        <h3>A Leitura T&#233;cnica em n&#250;meros</h3>
+        <div class="line"></div>
+        <span class="count"></span>
+    </div>
+    <div class="nums">
+        <a class="num" href="emprego/index.html"><span class="v">45.606</span><span class="l">postos de trabalho formais do setor privado, em 3.494 estabelecimentos</span><span class="go">Ver no mapa &#8594;</span></a>
+        <a class="num" href="habitacao/index.html"><span class="v">21.460</span><span class="l">fam&#237;lias inscritas no Cadastro Habitacional de Interesse Social</span><span class="go">Ver no mapa &#8594;</span></a>
+        <a class="num" href="cadastro/index.html"><span class="v">70.619</span><span class="l">lotes e 83.558 edifica&#231;&#245;es revisados pelo Cadastro Municipal</span><span class="go">Ver no mapa &#8594;</span></a>
+        <a class="num" href="evolucao/index.html"><span class="v">48,8</span><span class="l">km&#178; de mancha urbana em 2024, contra 12,7 km&#178; em 1985</span><span class="go">Ver no mapa &#8594;</span></a>
+    </div>
 
-        <!-- INFRAESTRUTURA / VIAS -->
-        <a class="map-card" href="infraestrutura/index.html">
-            <div class="card-stripe" style="background: linear-gradient(90deg, #6366f1, #4338ca);"></div>
-            <div class="card-header">
-                <div class="card-icon-wrap" style="background: rgba(99,102,241,0.12);">🛣️</div>
-                <span class="card-badge" style="background:rgba(99,102,241,0.15);color:#818cf8;border:1px solid rgba(99,102,241,0.3);">SMMU</span>
-            </div>
-            <div>
-                <div class="card-subtitle">Malha Viária</div>
-                <div class="card-title">Equipamentos Públicos</div>
-            </div>
-            <div class="card-desc">336 equipamentos públicos em cinco setores e 3.824 eixos de logradouro — saúde, educação, esporte, cultura e assistência social.</div>
-            <div class="card-tags">
-                <span class="tag-pill">Vias</span>
-                <span class="tag-pill">Pavimentação</span>
-                <span class="tag-pill">Equipamentos</span>
-            </div>
-            <div class="card-footer">
-                <span class="card-source">Fonte: CNES · INEP · SMP</span>
-                <div class="card-arrow">→</div>
-            </div>
-        </a>
-        <!-- INFRAESTRUTURA BÁSICA -->
-        <a class="map-card" href="infrabasica/index.html">
-            <div class="card-stripe" style="background: linear-gradient(90deg, #2f77b0, #2e6420);"></div>
-            <div class="card-header">
-                <div class="card-icon-wrap" style="background: rgba(47,119,176,0.12);">&#128167;</div>
-                <span class="card-badge" style="background:rgba(47,119,176,0.15);color:#5ea3d4;border:1px solid rgba(47,119,176,0.3);">CENSO 2022</span>
-            </div>
-            <div>
-                <div class="card-subtitle">Saneamento e Servi&#231;os Urbanos</div>
-                <div class="card-title">Infraestrutura B&#225;sica</div>
-            </div>
-            <div class="card-desc">Domic&#237;lios sem &#225;gua de rede, esgoto adequado, coleta de lixo, bueiro e ilumina&#231;&#227;o p&#250;blica, setor a setor &#8212; e os 12 setores onde as car&#234;ncias se acumulam.</div>
-            <div class="card-tags">
-                <span class="tag-pill">Saneamento</span>
-                <span class="tag-pill">Drenagem</span>
-                <span class="tag-pill">Car&#234;ncias</span>
-            </div>
-            <div class="card-footer">
-                <span class="card-source">Fonte: IBGE Censo 2022 &#183; MapBiomas</span>
-                <div class="card-arrow">&#8594;</div>
-            </div>
-        </a>
-        <!-- SERVIÇOS DIGITAIS -->
-        <a class="map-card" href="digitais/index.html">
-            <div class="card-stripe" style="background: linear-gradient(90deg, #22d3ee, #f0abfc);"></div>
-            <div class="card-header">
-                <div class="card-icon-wrap" style="background: rgba(34,211,238,0.12);">&#128225;</div>
-                <span class="card-badge" style="background:rgba(34,211,238,0.15);color:#67e8f9;border:1px solid rgba(34,211,238,0.3);">SMIT</span>
-            </div>
-            <div>
-                <div class="card-subtitle">Acesso P&#250;blico &#224; Internet</div>
-                <div class="card-title">Servi&#231;os Digitais</div>
-            </div>
-            <div class="card-desc">Os quatro pontos de Wi-Fi Livre previstos para 2027 alcan&#231;am 8,3% dos moradores a at&#233; 500 metros a p&#233;, todos na &#225;rea central; as 29 UBS, se conectadas, alcan&#231;ariam 38,8%.</div>
-            <div class="card-tags">
-                <span class="tag-pill">Wi-Fi Livre</span>
-                <span class="tag-pill">Inclus&#227;o Digital</span>
-                <span class="tag-pill">Acesso a p&#233;</span>
-            </div>
-            <div class="card-footer">
-                <span class="card-source">Fonte: SMIT &#183; SMS &#183; IBGE Censo 2022</span>
-                <div class="card-arrow">&#8594;</div>
-            </div>
-        </a>
-        <a class="map-card" href="legislacao/index.html">
-            <div class="card-stripe" style="background: linear-gradient(90deg, #14b8a6, #0f766e);"></div>
-            <div class="card-header">
-                <div class="card-icon-wrap" style="background: rgba(20,184,166,0.12);">&#9878;&#65039;</div>
-                <span class="card-badge" style="background:rgba(20,184,166,0.15);color:#5eead4;border:1px solid rgba(20,184,166,0.3);">PLANO DIRETOR</span>
-            </div>
-            <div>
-                <div class="card-subtitle">Zoneamento e Par&#226;metros</div>
-                <div class="card-title">Legisla&#231;&#227;o Urban&#237;stica</div>
-            </div>
-            <div class="card-desc">Treze camadas do Plano Diretor, do C&#243;digo de Urbanismo e dos tomos em revis&#227;o: macrozoneamento, zoneamento, zonas especiais e sistema vi&#225;rio, com os par&#226;metros de cada zona.</div>
-            <div class="card-tags">
-                <span class="tag-pill">Zoneamento</span>
-                <span class="tag-pill">ZEPAM e ZEPEC</span>
-                <span class="tag-pill">Diretrizes vi&#225;rias</span>
-            </div>
-            <div class="card-footer">
-                <span class="card-source">Fonte: Plano Diretor &#183; LC 556/2007 &#183; SMP</span>
-                <div class="card-arrow">&#8594;</div>
-            </div>
-        </a>
+    <div class="section-head">
+        <h3>Participe</h3>
+        <div class="line"></div>
+        <span class="count"></span>
+    </div>
 
-        <!-- IPVS -->
-        <a class="map-card" href="ipvs/index.html">
-            <div class="card-stripe" style="background: linear-gradient(90deg, #f43f5e, #be123c);"></div>
-            <div class="card-header">
-                <div class="card-icon-wrap" style="background: rgba(244,63,94,0.12);">📊</div>
-                <span class="card-badge" style="background:rgba(244,63,94,0.15);color:#fb7185;border:1px solid rgba(244,63,94,0.3);">SEADE</span>
-            </div>
-            <div>
-                <div class="card-subtitle">Vulnerabilidade Social</div>
-                <div class="card-title">IPVS</div>
-            </div>
-            <div class="card-desc">Índice Paulista de Vulnerabilidade Social cruzado com escolaridade, cor ou raça, tipo de domicílio e composição familiar do Censo. Mapeamento das áreas de maior fragilidade socioeconômica por setor censitário.</div>
-            <div class="card-tags">
-                <span class="tag-pill">IPVS</span>
-                <span class="tag-pill">Renda</span>
-                <span class="tag-pill">Vulnerabilidade</span>
-            </div>
-            <div class="card-footer">
-                <span class="card-source">Fonte: SEADE · 2023</span>
-                <div class="card-arrow">→</div>
-            </div>
-        </a>
+    <div class="chamada">
+        <div class="tx">
+            <h4>Como contribuir</h4>
+            <p>A revis&#227;o do Plano Diretor &#233; participativa. As datas de oficinas e audi&#234;ncias e as formas de enviar contribui&#231;&#227;o s&#227;o publicadas aqui a cada etapa. D&#250;vidas e sugest&#245;es pelo e-mail <a href="mailto:planodiretor@braganca.sp.gov.br" style="color:var(--accent)">planodiretor@braganca.sp.gov.br</a>.</p>
+        </div>
+        <a class="btn btn-s" href="participe.html">Formas de participar &#8594;</a>
+    </div>
 
-        <!-- RENDA MÉDIA -->
-        <a class="map-card" href="renda/index.html">
-            <div class="card-stripe" style="background: linear-gradient(90deg, #7c3aed, #f0f921);"></div>
-            <div class="card-header">
-                <div class="card-icon-wrap" style="background: rgba(124,58,237,0.12);">💰</div>
-                <span class="card-badge" style="background:rgba(124,58,237,0.15);color:#a78bfa;border:1px solid rgba(124,58,237,0.3);">IBGE</span>
-            </div>
-            <div>
-                <div class="card-subtitle">Renda e Distribuição</div>
-                <div class="card-title">Renda Média dos Responsáveis</div>
-            </div>
-            <div class="card-desc">Rendimento nominal médio mensal dos responsáveis por domicílios particulares permanentes ocupados, por setor censitário (Censo 2022).</div>
-            <div class="card-tags">
-                <span class="tag-pill">Renda Média</span>
-                <span class="tag-pill">Domicílios</span>
-                <span class="tag-pill">Censo 2022</span>
-            </div>
-            <div class="card-footer">
-                <span class="card-source">Fonte: IBGE · 2022</span>
-                <div class="card-arrow">→</div>
-            </div>
+    <div class="section-head">
+        <h3>Perguntas e respostas</h3>
+        <div class="line"></div>
+        <span class="count"></span>
+    </div>
+    <div class="qa">
+        <a href="o-que-e.html">
+            <span class="p">O que &#233; o Plano Diretor?</span>
+            <span class="r">A lei que define como a cidade pode crescer: onde se constr&#243;i, o qu&#234;, com que altura e com que infraestrutura.</span>
         </a>
+        <a href="a-revisao.html">
+            <span class="p">Como funciona a revis&#227;o?</span>
+            <span class="r">As etapas do processo, o que cada uma produz e em que ponto a revis&#227;o de Bragan&#231;a Paulista est&#225;.</span>
+        </a>
+        <a href="dados.html">
+            <span class="p">De onde vêm os dados?</span>
+            <span class="r">IBGE, RAIS, Receita Federal, INPE, SEADE, MapBiomas e as bases da própria Prefeitura. Todos abertos, sob CC BY 4.0.</span>
+        </a>
+    </div>
+    </main>
 
-        <!-- POSTOS DE TRABALHO -->
-        <a class="map-card" href="emprego/index.html">
-            <div class="card-stripe" style="background: linear-gradient(90deg, #f9b46b, #8f1d2c);"></div>
-            <div class="card-header">
-                <div class="card-icon-wrap" style="background: rgba(249,180,107,0.12);">&#128188;</div>
-                <span class="card-badge" style="background:rgba(249,180,107,0.15);color:#f9b46b;border:1px solid rgba(249,180,107,0.3);">PLANO DIRETOR</span>
+    <footer class="foot" id="rodape">
+        <div class="foot-grid">
+            <div class="foot-col">
+                <h5>Geral</h5>
+                <a href="index.html">In&#237;cio</a><a href="o-que-e.html">O que &#233;?</a><a href="a-revisao.html">A revis&#227;o</a><a href="mapas.html">Mapas</a><a href="relatorios.html">Relat&#243;rios</a><a href="participe.html">Participe</a><a href="dados.html">Dados abertos</a>
             </div>
-            <div>
-                <div class="card-subtitle">Emprego Formal Privado</div>
-                <div class="card-title">Postos de Trabalho</div>
+            <div class="foot-col">
+                <h5>Institucional</h5>
+                <a href="https://www.braganca.sp.gov.br">Prefeitura de Bragan&#231;a Paulista</a>
+                <a href="https://www.braganca.sp.gov.br">Secretaria Municipal de Planejamento</a>
+                <p>Conselho da Cidade &#8212; Concidade</p>
             </div>
-            <div class="card-desc">45.606 postos formais do setor privado em 3.494 estabelecimentos, localizados pelo endere&#231;o da Receita Federal. Metade est&#225; em 22 dos 449 setores do munic&#237;pio. O emprego p&#250;blico fica fora por ser descentralizado.</div>
-            <div class="card-tags">
-                <span class="tag-pill">RAIS 2024</span>
-                <span class="tag-pill">Setor privado</span>
-                <span class="tag-pill">Remunera&#231;&#227;o</span>
+            <div class="foot-col">
+                <h5>Contato</h5>
+                <a href="mailto:planodiretor@braganca.sp.gov.br">planodiretor@braganca.sp.gov.br</a>
+                <p>Pra&#231;a Raul Leme, 23 &#183; Centro</p>
+                <p>Bragan&#231;a Paulista &#183; SP</p>
             </div>
-            <div class="card-footer">
-                <span class="card-source">Fonte: RAIS 2024 &#183; Receita Federal &#183; CNEFE 2022</span>
-                <div class="card-arrow">&#8594;</div>
+            <div class="foot-col">
+                <h5>Licen&#231;a dos dados</h5>
+                <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-BR" rel="license">Creative Commons Atribui&#231;&#227;o 4.0 (CC BY 4.0)</a>
+                <p>Uso livre com cita&#231;&#227;o da fonte</p>
             </div>
-        </a>
-        <!-- DENSIDADE DEMOGRÁFICA -->
-        <a class="map-card" href="densidade/index.html">
-            <div class="card-stripe" style="background: linear-gradient(90deg, rgba(43,131,186,1), rgba(215,25,28,1));"></div>
-            <div class="card-header">
-                <div class="card-icon-wrap" style="background: rgba(43,131,186,0.12);">🏘️</div>
-                <span class="card-badge" style="background:rgba(43,131,186,0.15);color:#60aee0;border:1px solid rgba(43,131,186,0.3);">IBGE</span>
-            </div>
-            <div>
-                <div class="card-subtitle">Distribuição Territorial</div>
-                <div class="card-title">Densidade Demográfica</div>
-            </div>
-            <div class="card-desc">Habitantes por km² em duas escalas — por bairro e por setor censitário, revelando as variações internas que a média do bairro esconde, com base nos dados do Censo 2022 (IBGE). Dez faixas de densidade do menor ao maior adensamento.</div>
-            <div class="card-tags">
-                <span class="tag-pill">Bairros</span>
-                <span class="tag-pill">hab/km²</span>
-                <span class="tag-pill">Censo 2022</span>
-            </div>
-            <div class="card-footer">
-                <span class="card-source">Fonte: IBGE · 2022</span>
-                <div class="card-arrow">→</div>
-            </div>
-        </a>
-
-        <!-- QUEIMADAS -->
-        <a class="map-card" href="queimadas/index.html">
-            <div class="card-stripe" style="background: linear-gradient(90deg, #ff6b00, #ef4444);"></div>
-            <div class="card-header">
-                <div class="card-icon-wrap" style="background: rgba(255,107,0,0.12);">🔥</div>
-                <span class="card-badge" style="background:rgba(255,107,0,0.15);color:#fb923c;border:1px solid rgba(255,107,0,0.3);">INPE</span>
-            </div>
-            <div>
-                <div class="card-subtitle">Série Histórica 2015–2025</div>
-                <div class="card-title">Queimadas</div>
-            </div>
-            <div class="card-desc">Focos de incêndio detectados por satélite pelo INPE em Bragança Paulista entre 2015 e 2025. Filtro interativo por ano, mapa de calor de densidade histórica e simbologia por tipo de uso do solo e FRP.</div>
-            <div class="card-tags">
-                <span class="tag-pill">BDQueimadas</span>
-                <span class="tag-pill">Satélite</span>
-                <span class="tag-pill">2015–2025</span>
-            </div>
-            <div class="card-footer">
-                <span class="card-source">Fonte: INPE · SMMA · 2025</span>
-                <div class="card-arrow">→</div>
-            </div>
-        </a>
-
-        <!-- OCORRÊNCIAS POLICIAIS -->
-        <a class="map-card" href="ocorrencias/index.html">
-            <div class="card-stripe" style="background: linear-gradient(90deg, #ef4444, #b91c1c);"></div>
-            <div class="card-header">
-                <div class="card-icon-wrap" style="background: rgba(239,68,68,0.12);">🚔</div>
-                <span class="card-badge" style="background:rgba(239,68,68,0.15);color:#f87171;border:1px solid rgba(239,68,68,0.3);">SSP</span>
-            </div>
-            <div>
-                <div class="card-subtitle">Guarda Municipal</div>
-                <div class="card-title">Atendimentos GM</div>
-            </div>
-            <div class="card-desc">Atendimentos da Guarda Municipal por bairro, em número absoluto e por mil habitantes. Registro de atividade, não estatística criminal — maiores categorias, crimes graves e totais.</div>
-            <div class="card-tags">
-                <span class="tag-pill">Abairramento</span>
-                <span class="tag-pill">Crimes Graves</span>
-                <span class="tag-pill">Atendimentos</span>
-            </div>
-            <div class="card-footer">
-                <span class="card-source">Fonte: SSP · BP</span>
-                <div class="card-arrow">→</div>
-            </div>
-        </a>
-        <!-- FLUXOS INTERMUNICIPAIS -->
-        <a class="map-card" href="mapa01/index.html">
-            <div class="card-stripe" style="background: linear-gradient(90deg, #38bdf8, #0369a1);"></div>
-            <div class="card-header">
-                <div class="card-icon-wrap" style="background: rgba(56,189,248,0.12);">🌐</div>
-                <span class="card-badge" style="background:rgba(56,189,248,0.15);color:#38bdf8;border:1px solid rgba(56,189,248,0.3);">REGIC 2018</span>
-            </div>
-            <div>
-                <div class="card-subtitle">Rede de Cidades</div>
-                <div class="card-title">Fluxos Intermunicipais</div>
-            </div>
-            <div class="card-desc">Relações de Bragança com os 41 municípios do entorno — saúde, educação, turismo e serviços, nas duas direções.</div>
-            <div class="card-tags">
-                <span class="tag-pill">REGIC</span>
-                <span class="tag-pill">Mancha Urbana</span>
-                <span class="tag-pill">Polarização</span>
-            </div>
-            <div class="card-footer">
-                <span class="card-source">Fonte: IBGE REGIC · 2018</span>
-                <div class="card-arrow">→</div>
-            </div>
-        </a>
-        <!-- EVOLUÇÃO DA OCUPAÇÃO -->
-        <a class="map-card" href="evolucao/index.html">
-            <div class="card-stripe" style="background: linear-gradient(90deg, #4a148c, #d4e157);"></div>
-            <div class="card-header">
-                <div class="card-icon-wrap" style="background: rgba(167,139,250,0.12);">&#127793;</div>
-                <span class="card-badge" style="background:rgba(167,139,250,0.15);color:#a78bfa;border:1px solid rgba(167,139,250,0.3);">1985&#8211;2024</span>
-            </div>
-            <div>
-                <div class="card-subtitle">Quarenta anos de expans&#227;o</div>
-                <div class="card-title">Estrutura Regional e Ocupa&#231;&#227;o</div>
-            </div>
-            <div class="card-desc">Mancha urbana em duas escalas: os onze munic&#237;pios da Regi&#227;o Imediata e Bragan&#231;a em detalhe. Crescimento de 12,7 para 48,8 km&#178;, idade do tecido e fragmenta&#231;&#227;o.</div>
-            <div class="card-tags">
-                <span class="tag-pill">MapBiomas</span>
-                <span class="tag-pill">Regi&#227;o Imediata</span>
-                <span class="tag-pill">Mancha urbana</span>
-            </div>
-            <div class="card-footer">
-                <span class="card-source">Fonte: MapBiomas &#183; IBGE REGIC &#183; DER-SP</span>
-                <div class="card-arrow">&#8594;</div>
-            </div>
-        </a>
-
-        <!-- CADASTRO IMOBILIÁRIO -->
-        <a class="map-card" href="cadastro/index.html">
-            <div class="card-stripe" style="background: linear-gradient(90deg, #f5a623, #c77800);"></div>
-            <div class="card-header">
-                <div class="card-icon-wrap" style="background: rgba(245,166,35,0.12);">🏗️</div>
-                <span class="card-badge" style="background:rgba(245,166,35,0.15);color:#f5a623;border:1px solid rgba(245,166,35,0.3);">CADASTRO</span>
-            </div>
-            <div>
-                <div class="card-subtitle">Uso do Solo e Edificações</div>
-                <div class="card-title">Cadastro Imobiliário</div>
-            </div>
-            <div class="card-desc">Lotes e edificações revisados pelo Cadastro Municipal — uso e ocupação, cheios e vazios, gabarito e taxa de ocupação.</div>
-            <div class="card-tags">
-                <span class="tag-pill">70.619 lotes</span>
-                <span class="tag-pill">83.558 edificações</span>
-                <span class="tag-pill">Gabarito</span>
-            </div>
-            <div class="card-footer">
-                <span class="card-source">Fonte: Cadastro Municipal · 2026</span>
-                <div class="card-arrow">→</div>
-            </div>
-        </a>
-
-        <!-- HABITAÇÃO — CADHI -->
-        <a class="map-card" href="habitacao/index.html">
-            <div class="card-stripe" style="background: linear-gradient(90deg, #e879a6, #b4356f);"></div>
-            <div class="card-header">
-                <div class="card-icon-wrap" style="background: rgba(232,121,166,0.12);">🏠</div>
-                <span class="card-badge" style="background:rgba(232,121,166,0.15);color:#e879a6;border:1px solid rgba(232,121,166,0.3);">CADHI</span>
-            </div>
-            <div>
-                <div class="card-subtitle">Demanda Habitacional</div>
-                <div class="card-title">Habitação</div>
-            </div>
-            <div class="card-desc">Famílias inscritas no Cadastro Habitacional de Interesse Social — renda, condição de moradia, precariedade e área de risco.</div>
-            <div class="card-tags">
-                <span class="tag-pill">21.460 famílias</span>
-                <span class="tag-pill">Precariedade</span>
-                <span class="tag-pill">Renda</span>
-            </div>
-            <div class="card-footer">
-                <span class="card-source">Fonte: CADHI · 2022 e 2024</span>
-                <div class="card-arrow">→</div>
-            </div>
-        </a>
-        <a class="map-card" href="gee/index.html">
-            <div class="card-stripe" style="background: linear-gradient(90deg, #84cc16, #4d7c0f);"></div>
-            <div class="card-header">
-                <div class="card-icon-wrap" style="background: rgba(132,204,22,0.12);">&#127981;</div>
-                <span class="card-badge" style="background:rgba(132,204,22,0.15);color:#bef264;border:1px solid rgba(132,204,22,0.3);">SEEG</span>
-            </div>
-            <div>
-                <div class="card-subtitle">Clima e Emiss&#245;es</div>
-                <div class="card-title">Fontes de Emiss&#227;o de GEE</div>
-            </div>
-            <div class="card-desc">Onde est&#227;o as atividades que emitem gases de efeito estufa, pelos setores do invent&#225;rio nacional: ind&#250;stria, transporte, res&#237;duos, agropecu&#225;ria e mudan&#231;a de uso da terra.</div>
-            <div class="card-tags">
-                <span class="tag-pill">Ind&#250;stria</span>
-                <span class="tag-pill">Transporte</span>
-                <span class="tag-pill">Uso da terra</span>
-            </div>
-            <div class="card-footer">
-                <span class="card-source">Fonte: Empresa F&#225;cil &#183; MapBiomas &#183; CETESB</span>
-                <div class="card-arrow">&#8594;</div>
-            </div>
-        </a>
-
-    </div><!-- /cards-grid -->
-
-    <!-- FOOTER -->
-    <footer>
-        <span>© 2026 Prefeitura Municipal de Bragança Paulista</span>
-        <div class="sep"></div>
-        <span>Secretaria Municipal de Planejamento</span>
-        <span style="color:var(--border)">|</span>
-        <a href="#">Dados Abertos</a>
-        <span style="color:var(--border)">|</span>
-        <a href="#">Contato</a>
+        </div>
+        <div class="foot-bar">
+            <span>&#169; 2026 Prefeitura Municipal de Bragan&#231;a Paulista</span>
+            <div class="sep"></div>
+            <span>17 mapas &#183; 89 camadas &#183; 15 relat&#243;rios</span>
+        </div>
     </footer>
 
 </div><!-- /wrapper -->
