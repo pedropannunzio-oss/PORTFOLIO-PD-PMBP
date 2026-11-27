@@ -3340,6 +3340,20 @@ window.pdRotulo = function(key, el) {
         restaura(highlightLayer);
         highlightLayer = null;
       }
+      /* As duas referencias acima cobrem o caso comum. Nao cobrem o
+         cursor que sai do mapa de um salto depois de um arrasto: ali o
+         mouseout da feicao nao chega, a referencia ja foi zerada e o
+         amarelo fica preso. Por isso, alem de restaurar o que se
+         conhece, varre-se o que AINDA ESTA realcado. */
+      map.eachLayer(function (L0) {
+        if (!L0 || typeof L0.eachLayer !== 'function') { return; }
+        L0.eachLayer(function (l) {
+          var c = l.options && l.options.color;
+          if (typeof c === 'string' && c.toUpperCase() === '#FFEF00') {
+            restaura(l);
+          }
+        });
+      });
     } catch (e) { }
   }
   ['dragstart', 'zoomstart', 'movestart', 'mouseout'].forEach(function (ev) {

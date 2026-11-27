@@ -694,7 +694,7 @@ var IND = {
        cl: [[0, 2, 'até 2'], [2, 8, '2 a 8'], [8, 20, '8 a 20'],
             [20, 60, '20 a 60'], [60, 1e9, 'mais de 60']],
        co: ['#ffffcc', '#c2e699', '#78c679', '#31a354', '#006837'], dec: 1,
-       sem: 'Sem área urbanizada mapeada'},
+       sem: 'Menos de 2 ha urbanizados'},
   // mesma rampa e mesmas quebras em salários mínimos do Mapa 07 — Renda
   // Domiciliar, para que a mesma cor signifique o mesmo múltiplo do salário
   // mínimo nos dois mapas. O SM é o do ano de cada base: R$ 1.212 em 2022,
@@ -799,7 +799,10 @@ function valorInd(p, k) {
   if (!g) { return null; }                       // nenhum posto desse grupo aqui
   if (k === 'rem') { return g[1]; }
   if (k === 'pm') { return p.mor >= 50 ? g[0] / p.mor : null; }
-  if (k === 'ph') { return p.urb > 0 ? g[0] / p.urb : null; }
+  // piso de 2 ha, o mesmo do GeoPackage: abaixo disso o denominador e um
+  // retalho de mancha urbanizada e um unico estabelecimento move a razao
+  // em dezenas de unidades
+  if (k === 'ph') { return p.urb >= 2 ? g[0] / p.urb : null; }
   return p[k];
 }
 function postosDe(p) {

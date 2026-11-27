@@ -686,13 +686,10 @@ header .header-badge { display: none !important; }
             
         </div>
 
-        <div class="layer-item">
-            <div class="ltr">
-                <label class="tg"><input type="checkbox" id="tog-base" checked onchange="toggleBasemapLayer(this.checked)"><span class="trk"></span></label>
-                <span class="layer-icon">🛰️</span><span class="layer-name">Imagem de fundo</span>
-            </div>
-            <div class="opr"><label>Opacidade</label><input type="range" min="0" max="100" value="70" oninput="setBasemapOpacity(this.value)"><span class="opacity-label" id="op-base-val">70%</span></div>
-        </div>
+        <!-- O mapa base nao se desliga nem muda de opacidade: e
+             referencia de localizacao, nao camada tematica. O padrao do
+             portal oferece so a escolha entre os tres fundos, na secao
+             "Mapa base" logo abaixo. -->
     </div>
 <div class="panel-section">
         <p class="section-label">Mapa base</p>
@@ -744,7 +741,7 @@ header .header-badge { display: none !important; }
         <div class="legend-row"><div class="sw-calor" style="background:#ff8c00"></div>Alta — 1 a cada 3 a 5 anos</div>
         <div class="legend-row"><div class="sw-calor" style="background:#ffc14d"></div>Moderada — 1 a cada 5 a 10 anos</div>
         <div class="legend-row"><div class="sw-calor" style="background:#ffe79a"></div>Baixa — 1 a cada 10 a 20 anos</div>
-        <p style="font-size:9px;color:var(--muted);margin:5px 0 0;font-family:'Raleway',sans-serif;font-style:italic">Os 190 km² sem cor estão a mais de 1 km de qualquer foco ou abaixo de 1 a cada 20 anos por km² — além do que onze anos de série sustentam.</p>
+        <p style="font-size:9px;color:var(--muted);margin:5px 0 0;font-family:'Raleway',sans-serif;font-style:italic">Os 190 km² sem cor estão a mais de 1 km de qualquer foco ou abaixo de 1 a cada 20 anos por km² — além do que uma década de série sustenta.</p>
         <div class="legend-row" style="margin-top:6px"><div class="legend-line" style="background:rgba(34,108,220,1);height:1.5px"></div>Hidrografia</div>
         <div class="legend-row"><div class="legend-line" style="background:rgba(34,108,220,0.8);height:2px;border-top:1px dashed rgba(34,108,220,1)"></div>Bacias Hidrográficas</div>
     </div>
@@ -1116,15 +1113,9 @@ function setBasemap(n) {
         document.getElementById('bm-'+b).classList.toggle('on', b===n);
     });
 }
-function setBasemapOpacity(v) {
-    _baseOpacity = v / 100;
-    if (curBM_gui) curBM_gui.setOpacity(_baseOpacity);
-    document.getElementById('op-base-val').textContent = v+'%';
-}
-function toggleBasemapLayer(on) {
-    if (!curBM_gui) return;
-    if (on) map.addLayer(curBM_gui); else map.removeLayer(curBM_gui);
-}
+// setBasemapOpacity e toggleBasemapLayer foram removidas com os
+// controles que as chamavam. _baseOpacity fica constante: o controle de
+// opacidade permitia zerar o fundo, que e desliga-lo por outro caminho.
 // Inicia com satélite
 setBasemap('satellite');
 
@@ -1428,7 +1419,8 @@ function setYearFilter(year) {
 
     var all = typeof json_Queimadas_UsodoSolo_5 !== 'undefined' ? json_Queimadas_UsodoSolo_5.features : [];
     // Ano e mes se combinam: o mes atravessa a serie inteira, de modo que
-    // "agosto" com "todos os anos" mostra os onze agostos.
+    // "agosto" com "todos os anos" mostra os dez agostos da serie:
+    // 2015 a 2024, porque o extrato termina em abril de 2025.
     var filtered = all.filter(function(f){
         var p = f.properties;
         if (year !== 'all' && parseInt(p['ano'] || 0) !== parseInt(year)) return false;
@@ -1469,7 +1461,7 @@ function setYearFilter(year) {
     }
 
     // A superfície de recorrência NÃO acompanha o filtro de ano. Ela é
-    // calculada sobre os onze anos inteiros porque é disso que vem a taxa:
+    // calculada sobre a série inteira porque é disso que vem a taxa:
     // um ano isolado tem de 6 a 115 eventos em 512 km², amostra pequena
     // demais para sustentar uma estimativa de densidade. Ao filtrar um ano,
     // os pontos daquele ano são lidos sobre a recorrência de toda a série.
@@ -1509,7 +1501,7 @@ function qzAnalise() {
                     destaque: r.dens !== null && r.dens > mun.dens*1.5};
         }),
         'Em contagem bruta a queimada parece rural: 77% dos focos. Por área, não é — ' +
-        'a franja urbana de baixa densidade queima ao dobro de todo o resto. ' +
+        'a franja urbana de baixa densidade queima mais que o dobro da área rural. ' +
         'A situação vem do setor onde o foco caiu, não do bairro: 52 dos 60 bairros ' +
         'misturam setores urbanos e rurais, e ler pelo bairro erraria 13% dos focos.');
 
@@ -1537,17 +1529,43 @@ function qzAnalise() {
         }),
         'Passe o cursor sobre um bairro no mapa para a ficha completa.');
 
-    var cresc = R.bairros.filter(function(r){ return r.var_pct !== null && r.focos >= 10; })
-                         .sort(function(a,b){ return b.var_pct - a.var_pct; });
-    h += tabela('Onde mais cresceu — 2015–2019 para 2020–2025',
-        ['Bairro','Antes','Depois','Var.'],
-        cresc.slice(0,5).map(function(r){
-            var b = R.bairros.find(function(x){ return x.bairro === r.bairro; });
-            return {c:[r.bairro, _n(b.d_1519,3), _n(b.d_2025,3),
-                       (r.var_pct>0?'+':'') + _n(r.var_pct) + '%'], destaque: r.var_pct > 100};
-        }),
-        'O município passou de ' + _n(mun.d_1519,3) + ' para ' + _n(mun.d_2025,3) +
-        ' foco/km²/ano, alta de ' + _n(100*(mun.d_2025/mun.d_1519-1)) + '%.');
+    // A SÉRIE NÃO DECIDE SE O FOGO AUMENTOU, e este painel passa a dizer
+    // isso. Até aqui ele trazia "Onde mais cresceu", com o ranking de
+    // bairro por variação entre as metades da série e a alta de 25% do
+    // município. O número existe, mas não é tendência: dezesseis
+    // satélites alimentam a base e a constelação cresceu DENTRO da
+    // série, de modo que comparar contagem bruta de duas épocas mede,
+    // em parte, quantos satélites estavam no ar em cada uma. Fixado o
+    // sensor, a alta some. Por bairro era pior — contagens de uma
+    // dezena partidas em duas davam +644%, que é ruído ordenado.
+    var T = R.tendencia;
+    if (T) {
+        // O TITULO E A ULTIMA COLUNA CARREGAM O ACHADO, e nao a nota:
+        // as notas de prosa sao escondidas em tempo de execucao pelo
+        // bloco NOTAS PD, de modo que o que nao estiver na tabela nao
+        // sera lido por ninguem. Sem destaque de linha: realcar a unica
+        // que exclui 1 seria apontar justamente a leitura enganosa.
+        // TRES COLUNAS, e nao seis: o painel tem cerca de 265 px, e com
+        // seis a ultima saia cortada - justamente a que traz o achado.
+        h += tabela('A série não decide se o fogo aumentou — ' +
+                    T.periodo_1 + ' contra ' + T.periodo_2,
+            ['Satélite', 'Razão (IC 95%)', 'Mudou?'],
+            T.linhas.map(function(x){
+                return {c:[x.curto,
+                           _n(x.razao,2) + ' (' + _n(x.ic[0],2) + '–' +
+                           _n(x.ic[1],2) + ')',
+                           x.inclui_um ? 'não' : 'não isola o sensor']};
+            }),
+            'Razão acima de 1 é alta e abaixo é queda; intervalo que contém ' +
+            '1 é compatível com não ter havido mudança. Dos ' + T.linhas.length +
+            ' recortes, ' + T.controles + ' fixam o sensor, e os ' + T.controles +
+            ' contêm 1. A alta só aparece na linha que soma todos os satélites, ' +
+            'e essa soma mede também o crescimento da constelação. ' +
+            '<b style="color:var(--text);font-style:normal">Esta série não ' +
+            'autoriza afirmar que o fogo aumentou, nem que diminuiu.</b> ' +
+            'Medir tendência exige série mais longa, ou o satélite de ' +
+            'referência do INPE como base fixa a partir de agora.');
+    }
 
     // Piso de 300 moradores: abaixo disso a taxa por 10 mil vira ruído — um
     // bairro de 162 habitantes chegava a 180 focos/10 mil/ano só pelo divisor.
@@ -1820,7 +1838,7 @@ Superficie de recorrencia de focos — como foi calculada
 
 3. Densidade. Nucleo QUARTICO (biweight, o mesmo do mapa de calor do QGIS)
    com raio de 1.000 m, sobre malha de 100 m, normalizado para focos/km2/ano
-   (11 anos de serie).
+   (11 anos-calendario; ver a ressalva do divisor em ANALISE_TERRITORIO).
    A primeira versao desta camada usava nucleo gaussiano com banda de 1.500 m
    e foi substituida: a gaussiana nao tem suporte compacto — deposita
    densidade a qualquer distancia — e por isso pintava 25,6 km2 a mais de
@@ -1836,7 +1854,7 @@ Superficie de recorrencia de focos — como foi calculada
      0,100 a 0,200           Moderada    1 a cada 5 a 10 anos      119,0 km2
      0,050 a 0,100           Baixa       1 a cada 10 a 20 anos     103,3 km2
    Abaixo de 0,050 nada e desenhado: 1 foco a cada 20 anos por km2 esta alem
-   do que onze anos de serie sustentam. Sao 190 km2 (37% do municipio) em
+   do que uma decada de serie sustenta. Sao 190 km2 (37% do municipio) em
    branco, e nenhum dos 702 focos cai nessa faixa.
 
 5. Validacao. Contando os focos reais dentro de cada classe (ponto-em-poligono
@@ -1861,8 +1879,22 @@ nenhuma leitura era mensuravel. Esta camada e geometria em metros.
 Analise do territorio — como as contas foram feitas
 
 Unidade de analise: os 702 focos distintos (ver METODO_CALOR), nao as 1.537
-deteccoes. Toda taxa e focos/km2/ano sobre os 11 anos da serie. O municipio
-inteiro marca 0,125 — e a regua de comparacao de todas as tabelas.
+deteccoes. Toda taxa e focos/km2/ano sobre os 11 anos-calendario que a
+serie toca, de 2015 a 2025. O municipio inteiro marca 0,125 — e a regua de
+comparacao de todas as tabelas.
+
+   O DIVISOR E CONSERVADOR, E ISSO PRECISA ESTAR DITO. A serie vai de
+   27/05/2015 a 27/04/2025: o primeiro ano entra com sete meses e o ultimo
+   com quatro, e nenhum dos dois e ano cheio. Contar onze anos inteiros
+   infla o divisor e rebaixa toda taxa em cerca de 8%. Sobre as dez
+   temporadas completas, de 2015 a 2024, o municipio marca 0,136 em vez de
+   0,125, e o relatorio tecnico usa essa base.
+
+   A escolha aqui foi NAO recalcular a camada so por isso. As comparacoes
+   deste painel — bairro contra bairro, situacao contra situacao, macrozona
+   contra macrozona — nao mudam, porque o divisor e o mesmo para todas. O
+   que muda e a leitura absoluta de intervalo de retorno: onde a legenda diz
+   "1 a cada 20 anos", sobre as temporadas completas sao cerca de 18.
 
 1. Camadas herdadas
    - Bairros: divisao do IBGE, Censo 2022 (60 bairros), a mesma usada nos
@@ -1881,8 +1913,8 @@ inteiro marca 0,125 — e a regua de comparacao de todas as tabelas.
    dos 154 reais.
    O resultado so aparece nessa resolucao: em contagem bruta a queimada parece
    rural (77,5% dos focos), mas por area nao e. A area urbana de baixa
-   densidade de edificacoes (CD_SIT 2) marca 0,280 focos/km2/ano, o dobro da
-   area rural (0,122) e da area urbana de alta densidade (0,139).
+   densidade de edificacoes (CD_SIT 2) marca 0,280 focos/km2/ano, mais que o dobro
+   da area rural (0,122) e o dobro da area urbana de alta densidade (0,139).
 
 3. Macrozona do Plano Diretor vigente
    Cruzamento com a camada MACROZONEAMENTO do mapa de legislacao. A Macrozona
@@ -1890,12 +1922,39 @@ inteiro marca 0,125 — e a regua de comparacao de todas as tabelas.
    0,168 focos/km2/ano contra 0,097 da Macrozona Rural. Seis focos caem fora
    das duas, em vazios da malha, e aparecem como "Fora".
 
-4. Tendencia
-   Comparacao entre 2015–2019 (5 anos) e 2020–2025 (6 anos), sempre em taxa
-   anual para os periodos serem comparaveis. O municipio passou de 0,110 para
-   0,137 focos/km2/ano, alta de 25%. Por bairro a variacao vai de +644%
-   (Araras) a −49% (Guaripocaba); o quadro do painel exibe apenas bairros com
-   10 focos ou mais, para nao transformar ruido em tendencia.
+4. Tendencia — e por que a serie nao decide
+   Comparadas as duas metades da serie e contados todos os satelites, os
+   focos sobem de 281 para 415, razao de 1,48. O painel NAO apresenta isso
+   como tendencia, e o motivo e a constelacao.
+
+   Dezesseis satelites alimentam a base, e ela cresceu DENTRO da serie: o
+   VIIRS, de 375 m de resolucao contra 1 km do MODIS, ganhou satelites ao
+   longo do periodo. Comparar contagem bruta de duas epocas mede, em parte,
+   quantos satelites estavam no ar em cada uma. O proprio INPE resolve isso
+   designando um satelite de referencia, o AQUA_M-T, cujos dados servem para
+   compor serie temporal comparavel ao longo dos anos.
+
+   A razao entre as metades foi entao recalculada sob cinco recortes, cada um
+   com intervalo de confianca de 95% pelo metodo exato de Clopper-Pearson
+   (condicionando na soma das duas contagens, a do segundo periodo e
+   binomial, e o intervalo sobre essa proporcao vira intervalo da razao):
+
+     todos os satelites        281 -> 415   1,48   [1,27; 1,72]   nao inclui 1
+     AQUA_M-T, referencia       39 ->  54   1,38   [0,90; 2,15]   inclui 1
+     MODIS (AQUA e TERRA)       61 ->  69   1,13   [0,79; 1,62]   inclui 1
+     NPP                       207 -> 206   1,00   [0,82; 1,21]   inclui 1
+     NPP e MODIS               237 -> 238   1,00   [0,84; 1,21]   inclui 1
+
+   Os quatro recortes que fixam o sensor incluem a ausencia de mudanca no
+   intervalo. A serie NAO autoriza afirmar que o fogo aumentou, nem que
+   diminuiu. Medir tendencia exige serie mais longa, ou a adocao do satelite
+   de referencia como base fixa a partir de agora.
+
+   O RANKING POR BAIRRO FOI RETIRADO do painel. Ele ordenava bairros por
+   variacao entre as metades, com piso de 10 focos, e chegava a +644% em
+   Araras: dez focos partidos em dois periodos nao sustentam porcentagem
+   nenhuma. Com o sensor fixo, a contagem por bairro fica em uma casa
+   decimal, e o piso que resolveria o problema deixaria a tabela vazia.
 
 5. Exposicao da populacao
    Focos por 10 mil moradores por ano, pelo Censo 2022. Entram apenas os 50
@@ -1903,9 +1962,12 @@ inteiro marca 0,125 — e a regua de comparacao de todas as tabelas.
    — um bairro de 162 habitantes chegava a 180 focos/10 mil/ano.
 
 6. Sazonalidade
-   Mes extraido da data de cada deteccao. 533 dos 702 focos (76%) estao entre
-   junho e setembro, com pico em julho (165) e agosto (166). O filtro de mes
-   atravessa a serie: "agosto" com "todos os anos" mostra os onze agostos.
+   Mes extraido da data de cada deteccao. Das dez temporadas completas,
+   533 dos 696 focos (77%) estao entre junho e setembro, com pico em julho
+   (165) e agosto (166). Os 6 focos de 2025 ficam de fora dessa conta: o
+   extrato termina em abril e nao alcanca a temporada. O filtro de mes
+   atravessa a serie: "agosto" com "todos os anos" mostra os dez agostos
+   da serie, de 2015 a 2024 — o extrato termina em 27/04/2025.
 
 7. O que NAO foi feito, e por que
    - A superficie de recorrencia e os quadros de analise descrevem a serie
@@ -1916,9 +1978,27 @@ inteiro marca 0,125 — e a regua de comparacao de todas as tabelas.
      fora de qualquer cadastro, para averiguar parcelamento e limpeza de
      terreno irregulares. Nao e objeto deste mapa, entao nao colore nem entra
      na legenda; permanece apenas como atributo na ficha do foco.
-   - Proximidade de curso d'agua foi testada e descartada como camada: na
-     faixa de 30 m a densidade e 0,067 focos/km2/ano, metade da media
-     municipal. As APPs nao concentram queimadas aqui.
+   - Proximidade de curso d'agua foi testada e nao virou camada, mas a
+     conclusao anterior estava errada e fica aqui corrigida.
+
+     O numero publicado antes era 0,067 focos/km2/ano na faixa de 30 m,
+     "metade da media municipal", com a leitura de que as APPs nao
+     concentram queimadas. Esse 0,067 saiu de um denominador que incluia a
+     PROPRIA LAMINA D'AGUA: 9,74 km2 de agua mais 5,25 km2 de faixa, 11
+     focos sobre 14,99 km2. Agua aberta nao queima, e no divisor ela
+     rebaixa a densidade pela metade de forma mecanica.
+
+     Medida so na faixa marginal, que e o que a APP e: 5,25 km2, 1,0% do
+     municipio, 6 focos, 0,104 focos/km2/ano contra 0,125 do municipio —
+     razao de 0,83. O intervalo de confianca de 95% dessa razao vai de
+     0,31 a 1,81 e inclui 1. Com 6 focos o teste NAO detecta concentracao
+     na faixa marginal e tampouco a descarta.
+
+     Vale so para a agua MAPEADA EM POLIGONO. A camada de hidrografia em
+     linha publicada neste mapa (data/hidrografia_linha_correo_2.js) esta
+     vazia: o acervo nao tem a rede de drenagem em eixo, que e onde estao
+     os cursos de pequeno porte. Sem ela a pergunta fica sem resposta, e o
+     relatorio tecnico pede o levantamento.
 ──────────────────────────────────────────────────────── -->
 
 <script>

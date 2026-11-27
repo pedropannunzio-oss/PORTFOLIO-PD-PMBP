@@ -1264,16 +1264,10 @@ header .header-badge { display: none !important; }
                         </div>
                     </div>
 
-                    <div class="layer-item">
-                        <div class="ltr">
-                            <label class="tg">
-                                <input type="checkbox" id="tog-base" checked onchange="toggleBasemapLayer(this.checked)">
-                                <span class="trk"></span>
-                            </label>
-                            <span class="layer-name">Mapa base</span>
-                        </div>
-                        <div class="opr"><label>Opacidade</label><input type="range" min="0" max="100" value="65" id="op-base" oninput="setBasemapOpacity(this.value)"><span class="opacity-label" id="op-base-val">65%</span></div>
-                    </div>
+                    <!-- O mapa base nao se desliga nem muda de opacidade:
+                         e referencia de localizacao, nao camada tematica.
+                         O padrao do portal oferece so a escolha entre os
+                         tres fundos, na secao "Mapa base" logo abaixo. -->
 
                     <div class="layer-item">
                         <div class="ltr">
@@ -1409,6 +1403,14 @@ header .header-badge { display: none !important; }
         // ─── HIGHLIGHT ──────────────────────────────────────
         var highlightLayer;
         function highlightFeature(e) {
+            // Setor fora do bairro isolado nao recebe realce: o usuario
+            // desligou aquilo da leitura, e acender no hover desfaz o
+            // isolamento que ele acabou de pedir.
+            if (typeof apagadoPorBairro === 'function' &&
+                e.target.feature && apagadoPorBairro(e.target.feature)) {
+                highlightLayer = null;
+                return;
+            }
             highlightLayer = e.target;
             if (e.target.feature.geometry.type === 'LineString' ||
                 e.target.feature.geometry.type === 'MultiLineString') {
@@ -1774,8 +1776,12 @@ header .header-badge { display: none !important; }
             })
         };
 
+        // Opacidade do fundo: constante. Era lida do controle que
+        // permitia zera-la; sem controle, o valor vive aqui.
+        var OPACIDADE_BASE = 0.65;
+
         var currentBasemap = basemaps.dark;
-        currentBasemap.setOpacity(0.65);
+        currentBasemap.setOpacity(OPACIDADE_BASE);
 
         map.createPane('pane_GoogleSatellite_0');
         map.getPane('pane_GoogleSatellite_0').style.zIndex = 400;
@@ -1783,10 +1789,9 @@ header .header-badge { display: none !important; }
         map.addLayer(currentBasemap);
 
         function setBasemap(name) {
-            var op = parseFloat(document.getElementById('op-base').value) / 100;
             map.removeLayer(currentBasemap);
             currentBasemap = basemaps[name];
-            currentBasemap.setOpacity(op);
+            currentBasemap.setOpacity(OPACIDADE_BASE);
             currentBasemap.options.pane = 'pane_GoogleSatellite_0';
             map.addLayer(currentBasemap);
             // update button states
@@ -1795,15 +1800,10 @@ header .header-badge { display: none !important; }
             });
         }
 
-        function setBasemapOpacity(val) {
-            currentBasemap.setOpacity(val / 100);
-            document.getElementById('op-base-val').textContent = val + '%';
-        }
-
-        function toggleBasemapLayer(on) {
-            if (on) { map.addLayer(currentBasemap); }
-            else { map.removeLayer(currentBasemap); }
-        }
+        // setBasemapOpacity e toggleBasemapLayer foram removidas com os
+        // controles que as chamavam. O fundo fica fixo em OPACIDADE_BASE:
+        // o controle de opacidade permitia zera-lo, que e desligar o
+        // fundo por outro caminho.
 
         // ─── BOUNDS ────────────────────────────────────────
         var bounds_group = new L.featureGroup([]);
@@ -2281,15 +2281,28 @@ header .header-badge { display: none !important; }
                     fill = ramp[Math.min(_ci, ramp.length - 1)];
                 }
             }
+            // O isolamento por bairro faz parte do ESTILO, nao e um
+            // setStyle avulso por cima dele. Enquanto era avulso, o
+            // resetStyle do mouseout devolvia a opacidade cheia e o
+            // hover reacendia setor desligado - o estilo nao sabia que
+            // havia bairro isolado. Agora sabe, e qualquer restauro
+            // reconstroi o estado correto.
+            var apagado = apagadoPorBairro(feature);
             return {
                 pane: 'pane_SetoresCensitrios2022_1',
-                opacity: layerOpacity.setores,
+                opacity: apagado ? 0.25 : layerOpacity.setores,
                 color: borderColor,
                 dashArray: '', lineCap: 'round', lineJoin: 'round',
                 weight: borderWeight, fill: true,
-                fillOpacity: layerOpacity.setores,
+                fillOpacity: apagado ? 0.08 : layerOpacity.setores,
                 fillColor: fill, interactive: true,
             };
+        }
+
+        // feicao fora do bairro isolado: desligada na leitura do mapa
+        function apagadoPorBairro(feature) {
+            if (activeVar !== 'BAIRRO' || !_activeBairro) return false;
+            return (feature.properties['NM_BAIRRO'] || '') !== _activeBairro;
         }
 
         // ─── ATUALIZA LEGENDA ──────────────────────────────
@@ -2325,14 +2338,10 @@ header .header-badge { display: none !important; }
             _activeBairro = (_activeBairro === bairro) ? null : bairro;
             document.querySelectorAll('.legend-row').forEach(function(r){r.classList.remove('highlighted');});
             if(_activeBairro) el.classList.add('highlighted');
-            layer_SetoresCensitrios2022_1.eachLayer(function(layer) {
-                var b = layer.feature.properties['NM_BAIRRO'] || '';
-                if(_activeBairro) {
-                    layer.setStyle({fillOpacity: b===_activeBairro ? layerOpacity.setores : 0.08});
-                } else {
-                    layer_SetoresCensitrios2022_1.resetStyle(layer);
-                }
-            });
+            // Reaplica a funcao de estilo, que ja le _activeBairro. Nao
+            // se mexe em fillOpacity aqui: estilo escrito em dois
+            // lugares e o que fazia o hover desfazer o isolamento.
+            layer_SetoresCensitrios2022_1.setStyle(style_SetoresCensitrios2022_1_0);
         }
 
         function buildGradientCSS(ramp) {
@@ -2655,7 +2664,17 @@ header .header-badge { display: none !important; }
         });
 
         // ─── INICIALIZA LEGENDA ────────────────────────────
-        updateLegend(currentBreaks);
+        // Chamava updateLegend direto, sempre. Como roda DEPOIS do
+        // changeVariable('BAIRRO') da inicializacao, apagava a lista de
+        // bairros e punha no lugar a barra continua da variavel - que
+        // para BAIRRO vale 1 em todo setor, dai a legenda '>= 1' que
+        // aparecia na primeira abertura. Agora passa pelo mesmo desvio
+        // do changeVariable, entao a legenda segue a variavel ativa.
+        if (activeVar === 'BAIRRO') {
+            updateLegendBairro();
+        } else {
+            updateLegend(currentBreaks, PCT_VARS.has(activeVar));
+        }
 
         // ─── TOGGLE RÓTULOS ────────────────────────────────
         var labelsVisible = false; // desligado por padrão
@@ -3242,6 +3261,20 @@ header .header-badge { display: none !important; }
         restaura(highlightLayer);
         highlightLayer = null;
       }
+      /* As duas referencias acima cobrem o caso comum. Nao cobrem o
+         cursor que sai do mapa de um salto depois de um arrasto: ali o
+         mouseout da feicao nao chega, a referencia ja foi zerada e o
+         amarelo fica preso. Por isso, alem de restaurar o que se
+         conhece, varre-se o que AINDA ESTA realcado. */
+      map.eachLayer(function (L0) {
+        if (!L0 || typeof L0.eachLayer !== 'function') { return; }
+        L0.eachLayer(function (l) {
+          var c = l.options && l.options.color;
+          if (typeof c === 'string' && c.toUpperCase() === '#FFEF00') {
+            restaura(l);
+          }
+        });
+      });
     } catch (e) { }
   }
   ['dragstart', 'zoomstart', 'movestart', 'mouseout'].forEach(function (ev) {
