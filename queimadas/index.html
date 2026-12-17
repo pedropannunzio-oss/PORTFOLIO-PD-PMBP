@@ -1,0 +1,2332 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Raleway:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/leaflet.css">
+    <link rel="stylesheet" href="css/qgis2web.css">
+    <link rel="stylesheet" href="css/fontawesome-all.min.css">
+    <title>Queimadas · Bragança Paulista</title>
+    <style>
+    :root { --bg:#0d1b2a;
+        --bg-panel:#0f2236; --bg-panel2:#132b42; --bg-card:#1a3550;
+        --accent:#FFEF00; --accent2:#ffe44d; --text:#e8eaf0;
+        --muted:#7a9ab5; --border:rgba(255,255,255,.10);
+        --blue:#0175bc; --sidebar-w:310px; --rw:300px; --header-h:52px; }
+    *,*::before,*::after{box-sizing:border-box;}
+    html,body{width:100%;height:100%;padding:0;margin:0;font-family:'Raleway',sans-serif;background:var(--bg-panel);overflow:hidden;}
+    /* CABECALHO - padrao do portal */
+    #pd-header{position:fixed;top:0;left:0;right:0;height:var(--header-h);
+      background:var(--blue);border-bottom:3px solid var(--accent);
+      display:flex;align-items:center;padding:0 16px;z-index:9000;gap:12px;}
+    #pd-header .logo-dot{width:8px;height:8px;background:var(--accent);border-radius:50%;
+      box-shadow:0 0 10px var(--accent);flex-shrink:0;}
+    #pd-header h1{font-family:'Outfit',sans-serif;font-weight:700;font-size:15px;color:#fff;
+      text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;margin:0;}
+    #pd-header h1 span{color:var(--accent);}
+    #pd-header .sub{font-size:11px;color:rgba(255,255,255,.65);font-weight:300;white-space:nowrap;margin:0;}
+    #pd-header .sep{flex:1;}
+    .hbadge{font-family:'Outfit',sans-serif;font-size:10px;font-weight:700;color:var(--accent);
+      border:1px solid rgba(255,239,0,.4);padding:3px 8px;border-radius:4px;white-space:nowrap;}
+    #pd-back{background:rgba(255,239,0,.08);border:1px solid rgba(255,239,0,.25);
+      color:rgba(255,255,255,.8);font-family:'Raleway',sans-serif;font-size:12px;
+      padding:6px 10px;border-radius:6px;cursor:pointer;transition:all .15s;
+      text-decoration:none;display:flex;align-items:center;gap:6px;}
+    #pd-back:hover{color:var(--accent);border-color:rgba(255,239,0,.6);}
+    #pd-export,#pd-panel,#pd-legenda{background:rgba(255,239,0,.1);border:1px solid rgba(255,239,0,.4);
+      color:var(--accent);font-family:'Raleway',sans-serif;font-size:12px;font-weight:500;
+      padding:6px 12px;border-radius:6px;cursor:pointer;transition:all .15s;
+      white-space:nowrap;display:flex;align-items:center;gap:6px;}
+    #pd-export:hover,#pd-panel:hover,#pd-legenda:hover{background:rgba(255,239,0,.18);}
+    #app{display:flex;position:fixed;top:var(--header-h);left:0;right:0;bottom:0;}
+    #sb{width:var(--sidebar-w);background:var(--bg-panel);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;transition:width .3s cubic-bezier(.4,0,.2,1),opacity .3s;flex-shrink:0;z-index:8000;}
+    #sb.hidden{width:0;opacity:0;pointer-events:none;}
+    #sidebar-scroll{flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--bg-card) transparent;}
+    #sidebar-scroll::-webkit-scrollbar{width:4px;}
+    #sidebar-scroll::-webkit-scrollbar-thumb{background:var(--bg-card);border-radius:2px;}
+    .panel-section{padding:14px 16px 10px;border-bottom:1px solid var(--border);}
+    .panel-section:last-child{border-bottom:none;}
+    .section-label{font-family:'Outfit',sans-serif;font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;}
+    /* MAPA BASE - padrao do portal */
+    .bmr{display:flex;gap:8px;margin-top:6px;}
+    .bmb{flex:1;background:var(--bg-card);border:1px solid var(--border);
+      color:var(--muted);font-family:'Raleway',sans-serif;font-size:11px;
+      padding:6px 4px;border-radius:6px;cursor:pointer;text-align:center;}
+    .bmb:hover{border-color:rgba(255,239,0,.5);color:var(--text);}
+    .bmb.on{border-color:var(--accent);color:var(--accent);background:rgba(255,239,0,.08);}
+    /* Filtro de ano */
+    .year-filter-grid{display:flex;flex-wrap:wrap;gap:6px;}
+    .year-btn{background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:5px 10px;cursor:pointer;font-family:'Outfit',sans-serif;font-size:11px;font-weight:600;color:var(--muted);transition:all .15s;}
+    .year-btn:hover{border-color:rgba(255,100,0,0.5);color:var(--text);}
+    .year-btn.active{border-color:#ff6b00;color:#ff6b00;background:rgba(255,107,0,0.12);}
+    .year-btn.all-btn{border-color:var(--accent);color:var(--accent);background:rgba(255,239,0,0.08);}
+    .mes-btn{background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:5px 9px;cursor:pointer;font-family:'Outfit',sans-serif;font-size:11px;font-weight:600;color:var(--muted);transition:all .15s;}
+    .mes-btn:hover{border-color:rgba(255,100,0,0.5);color:var(--text);}
+    .mes-btn.active{border-color:#ff6b00;color:#ff6b00;background:rgba(255,107,0,0.12);}
+    .mes-btn.all-btn{border-color:var(--accent);color:var(--accent);background:rgba(255,239,0,0.08);}
+    /* gráfico de sazonalidade: 12 barras, altura proporcional aos focos do mês */
+    #saz-graf{display:flex;align-items:flex-end;gap:3px;height:42px;margin:10px 0 2px;}
+    .saz-b{flex:1;background:rgba(255,107,0,.35);border-radius:2px 2px 0 0;min-height:2px;transition:background .15s;}
+    .saz-b.on{background:#ff6b00;}
+    /* blocos de análise no painel direito */
+    .an-tab{width:100%;border-collapse:collapse;font-size:10.5px;margin-bottom:4px;}
+    .an-tab th{text-align:left;font-family:'Outfit',sans-serif;font-size:9px;font-weight:700;
+      letter-spacing:.06em;text-transform:uppercase;color:var(--muted);
+      padding:3px 4px;border-bottom:1px solid var(--border);font-weight:700;}
+    .an-tab td{padding:3px 4px;border-bottom:1px solid rgba(255,255,255,.05);color:var(--text);}
+    .an-tab td.n{text-align:right;font-family:'Outfit',sans-serif;font-weight:600;white-space:nowrap;}
+    .an-tab tr.destaque td{color:#ff8c00;}
+    .an-nota{font-size:9.5px;color:var(--muted);line-height:1.5;margin:4px 2px 12px;font-style:italic;}
+    .an-sub{font-family:'Outfit',sans-serif;font-size:9px;font-weight:700;letter-spacing:.08em;
+      text-transform:uppercase;color:var(--muted);margin:14px 0 5px;}
+    .stats-bar{display:flex;gap:6px;margin-top:10px;}
+    .stat-item{flex:1;text-align:center;padding:8px 4px;background:rgba(1,48,90,0.6);border-radius:6px;border:1px solid var(--border);}
+    .stat-num{font-family:'Outfit',sans-serif;font-size:16px;font-weight:800;color:#ff6b00;display:block;}
+    .stat-label{font-size:9px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;}
+    /* Layer controls */
+    .layer-item{margin-bottom:10px;} .layer-item:last-child{margin-bottom:0;}
+    .ltr{display:flex;align-items:center;gap:10px;padding:6px 0;}
+    .tg{position:relative;width:32px;height:18px;flex-shrink:0;}
+    .tg input{opacity:0;width:0;height:0;}
+    .trk{position:absolute;inset:0;background:var(--bg-card);border-radius:9px;cursor:pointer;transition:background .2s;border:1px solid var(--border);}
+    .trk::after{content:'';position:absolute;left:2px;top:2px;width:12px;height:12px;background:var(--muted);border-radius:50%;transition:all .2s;}
+    .tg input:checked+.trk{background:rgba(255,239,0,0.15);border-color:var(--accent);}
+    .tg input:checked+.trk::after{background:var(--accent);left:16px;}
+    .layer-name{font-size:12px;color:var(--text);font-weight:500;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .opacity-row{display:flex;align-items:center;gap:8px;padding-left:40px;}
+    .opacity-label{font-size:10px;color:var(--muted);width:20px;text-align:right;flex-shrink:0;}
+    input[type=range]{flex:1;appearance:none;height:3px;border-radius:2px;background:var(--bg-card);outline:none;cursor:pointer;}
+    input[type=range]::-webkit-slider-thumb{appearance:none;width:12px;height:12px;border-radius:50%;background:var(--accent);cursor:pointer;}
+    .layer-icon{font-size:14px;width:20px;text-align:center;flex-shrink:0;}
+    .layer-tooltip strong{color:var(--text);display:block;margin-bottom:4px;font-size:12px;}
+    /* Legenda */
+    .legend-row{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--muted);margin-bottom:5px;}
+    .legend-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;}
+    .legend-line{width:20px;height:2px;flex-shrink:0;}
+    /* rótulo de bairro: ancorado no polo de inacessibilidade do polígono */
+    .rot-bairro{pointer-events:none!important;}
+    .rot-bairro span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;
+      font-family:'Outfit',sans-serif;font-size:10.5px;font-weight:600;letter-spacing:.02em;
+      color:#fff;text-shadow:0 0 3px rgba(0,0,0,.95),0 0 6px rgba(0,0,0,.8),0 1px 2px rgba(0,0,0,.9);}
+    .sw-calor{width:16px;height:12px;border-radius:2px;flex-shrink:0;border:1px solid rgba(255,255,255,.15);}
+    /* Info panel */
+    #info-panel{padding:14px 16px;}
+    #info-content{font-size:11px;color:var(--muted);line-height:1.7;}
+    .placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:80px;text-align:center;gap:8px;}
+    .placeholder .ph-icon{font-size:26px;opacity:.2;}
+    .placeholder p{margin:0;font-size:11px;color:var(--muted);}
+    .info-field{display:flex;justify-content:space-between;align-items:flex-start;padding:4px 0;border-bottom:1px solid var(--border);gap:8px;}
+    .info-field:last-child{border-bottom:none;}
+    .info-key{font-size:10px;color:var(--muted);flex:1;padding-top:1px;}
+    .info-val{font-size:11px;color:var(--accent);font-weight:500;font-family:'Outfit',sans-serif;text-align:right;max-width:170px;word-break:break-word;}
+    .info-title .tag{font-size:9px;background:rgba(255,107,0,0.15);color:#ff6b00;border-radius:3px;padding:1px 5px;font-weight:600;}
+    .risco-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;font-family:'Outfit',sans-serif;}
+    .frp-warning{background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.35);border-radius:6px;padding:8px 10px;margin-top:8px;font-size:10px;color:#fbbf24;line-height:1.5;display:none;}
+    .frp-warning.visible{display:block;}
+    .frp-warning strong{color:#fde68a;display:block;margin-bottom:2px;font-family:'Outfit',sans-serif;font-size:10px;font-weight:700;}
+    /* Map */
+    #map-wrap{flex:1;position:relative;overflow:hidden;}
+    #map{width:100%;height:100%;}
+    #bottom-bar{position:absolute;bottom:0;left:0;right:0;height:28px;background:rgba(1,48,90,0.92);backdrop-filter:blur(6px);border-top:1px solid var(--border);display:flex;align-items:center;padding:0 12px;gap:16px;z-index:1000;font-size:10px;color:var(--muted);font-family:'Raleway',sans-serif;}
+    #coords-display{font-variant-numeric:tabular-nums;}
+    #zoom-display{margin-left:auto;}
+                                                    /* Leaflet overrides */
+    .leaflet-control-zoom{border:none!important;box-shadow:none!important;}
+    .leaflet-control-zoom a{background:var(--bg-panel)!important;color:var(--muted)!important;border:1px solid var(--border)!important;border-radius:6px!important;margin-bottom:3px!important;width:30px!important;height:30px!important;line-height:30px!important;font-size:16px!important;}
+    .leaflet-control-zoom a:hover{background:var(--bg-card)!important;color:var(--accent)!important;border-color:var(--accent)!important;}
+                    .leaflet-control-attribution{background:rgba(1,48,90,0.85)!important;color:var(--muted)!important;font-size:9px!important;}
+    .leaflet-control-attribution a{color:var(--accent2)!important;}
+    .leaflet-control-scale-line{background:rgba(1,48,90,0.85)!important;border-color:var(--muted)!important;color:var(--muted)!important;font-size:9px!important;}
+    .leaflet-control-scale{margin-bottom:34px!important;}
+    .leaflet-popup-content-wrapper{background:var(--bg-panel2)!important;border:1px solid var(--border)!important;border-radius:10px!important;color:var(--text)!important;box-shadow:0 8px 32px rgba(0,0,0,0.5)!important;}
+    .leaflet-popup-tip{background:var(--bg-panel2)!important;}
+    .leaflet-popup-content{margin:12px 14px!important;font-size:11px;color:var(--muted);}
+    .leaflet-popup-close-button{color:var(--muted)!important;}
+    .leaflet-popup-close-button:hover{color:var(--accent)!important;}
+    .popup-queimada .leaflet-popup-content-wrapper{background:var(--bg-panel2)!important;border:1px solid rgba(255,107,0,0.3)!important;border-top:3px solid #ff6b00!important;}
+    .popup-queimada .leaflet-popup-tip{background:var(--bg-panel2)!important;}
+    .leaflet-control-layers,.leaflet-photon{display:none!important;}
+    /* Export */
+    #export-modal{position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);z-index:99000;display:flex;align-items:center;justify-content:center;}
+    #export-box{background:var(--bg-panel2);border:1px solid var(--border);border-radius:14px;padding:28px 32px;width:340px;box-shadow:0 20px 60px rgba(0,0,0,0.6);}
+    #export-title{font-family:'Outfit',sans-serif;font-size:16px;font-weight:700;color:var(--text);margin-bottom:8px;}
+    #export-desc{font-size:12px;color:var(--muted);margin:0 0 20px;}
+    #export-btns{display:flex;gap:10px;margin-bottom:16px;}
+    .exp-btn{flex:1;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Raleway',sans-serif;font-size:13px;padding:12px;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:6px;}
+    .exp-btn:hover{border-color:var(--accent);color:var(--accent);}
+    #export-status{font-size:11px;color:var(--accent);min-height:16px;margin-bottom:12px;text-align:center;}
+    #export-close{width:100%;background:none;border:1px solid var(--border);border-radius:6px;color:var(--muted);font-family:'Raleway',sans-serif;font-size:12px;padding:8px;cursor:pointer;}
+    
+        .badge {
+            font-family: 'Outfit',sans-serif; font-size: 10px; font-weight: 700;
+            color: var(--accent); border: 1px solid rgba(255,239,0,.4);
+            padding: 3px 8px; border-radius: 4px; white-space: nowrap;
+        }
+        .hdr-sep { flex: 1; }
+                .sub {
+            font-size: 11px; color: rgba(255,255,255,.65);
+            font-weight: 300; white-space: nowrap; margin: 0;
+        }
+        
+/* ── header uniformizado (padrão IPVS) ─────────────────────────────── */
+#hd h1, #pd-header h1, #pd-header h1 {
+  font-family:'Outfit',sans-serif; font-weight:700; font-size:14px; color:#fff;
+  text-transform:uppercase; letter-spacing:.04em; white-space:nowrap; margin:0; line-height:1.2;
+}
+#hd h1 span, #pd-header h1 span, #pd-header h1 span { color: var(--accent); }
+#hd .sub, #pd-header .sub, #pd-header .sub,
+#hd .subtitle, #pd-header .subtitle, #pd-header .subtitle {
+  font-size:11px; color:rgba(255,255,255,.65); font-weight:300;
+  white-space:nowrap; margin:0; line-height:1.3;
+}
+#hd .badge, #pd-header .badge, #pd-header .badge,
+#hd .header-badge, #pd-header .header-badge, #pd-header .hbadge, #pd-header .hbadge {
+  font-family:'Outfit',sans-serif; font-size:10px; font-weight:700; color:var(--accent);
+  border:1px solid rgba(255,239,0,.4); background:transparent;
+  padding:3px 8px; border-radius:4px; white-space:nowrap; letter-spacing:.02em;
+}
+
+/* ── tipografia e cor: textos longos e valores numéricos ──────────────── */
+/* Prosa explicativa em branco: popups, onboarding e notas de rodapé de
+   painel. Cabeçalhos e apontamentos de legenda mantêm o azul claro. */
+.pexp, .nota, .sel-vazio, .pc-note, #pnl-hint, .bar-sub-long {
+  color: var(--text) !important;
+}
+/* Valores numéricos em legenda: cor fixa de alta legibilidade.
+   A cor da categoria fica no quadradinho e na barra, nunca no número. */
+.bar-lb .v, .rk .p, .li .cnt, .sel-v, .pt td, .pc-v {
+  color: var(--text) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+    /* Painel direito — convenção dos demais mapas */
+    #rb{width:var(--rw);background:var(--bg-panel);border-left:1px solid var(--border);
+      display:flex;flex-direction:column;overflow:hidden;flex-shrink:0;z-index:8000;
+      transition:width .3s cubic-bezier(.4,0,.2,1),opacity .3s;}
+    #rb.hidden{width:0;opacity:0;pointer-events:none;}
+    .rb-head{padding:12px 15px 9px;border-bottom:1px solid var(--border);flex-shrink:0;
+      font-family:'Outfit',sans-serif;font-size:11px;font-weight:700;color:var(--accent);
+      text-transform:uppercase;letter-spacing:.07em;}
+    .rb-body{flex:1;overflow-y:auto;min-height:0;}
+    .rb-body::-webkit-scrollbar{width:4px;}
+    .rb-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:2px;}
+    #rb .panel-section{border-bottom:1px solid var(--border);}
+    #rb .panel-section:last-child{border-bottom:none;}
+
+    /* Card de leitura — mesmo desenho dos demais mapas */
+    .info-card{background:rgba(255,239,0,.07);border-left:2px solid var(--accent);
+      border-radius:0 5px 5px 0;padding:9px 11px;margin-bottom:10px;}
+    .info-title{font-family:'Outfit',sans-serif;font-size:12.5px;font-weight:700;
+      color:#fff;line-height:1.25;margin:0;}
+    .info-cls{font-size:9.5px;color:var(--muted);margin-top:2px;line-height:1.3;}
+    .info-tab{width:100%;border-collapse:collapse;}
+    .info-tab th{text-align:left;padding:5px 8px 5px 0;font-size:10px;font-weight:600;
+      text-transform:uppercase;color:var(--muted);
+      border-bottom:1px solid rgba(255,255,255,.06);width:52%;line-height:1.35;}
+    .info-tab td{padding:5px 0 5px 8px;font-size:11.5px;color:var(--text);
+      border-bottom:1px solid rgba(255,255,255,.06);text-align:right;
+      font-variant-numeric:tabular-nums;font-family:'Outfit',sans-serif;overflow-wrap:break-word;}
+    .info-tab tr:last-child th,.info-tab tr:last-child td{border-bottom:none;}
+    .iz-trava{display:flex;align-items:center;gap:6px;font-family:'Outfit',sans-serif;
+      font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+      color:var(--accent);margin-bottom:7px;}
+    .iz-trava button{margin-left:auto;font-family:'Outfit',sans-serif;font-size:9px;
+      font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);
+      background:transparent;border:1px solid var(--border);border-radius:4px;
+      padding:2px 7px;cursor:pointer;}
+    .iz-trava button:hover{color:var(--accent);border-color:var(--accent);}
+
+    .stat-nota{font-size:10px;color:var(--muted);line-height:1.5;margin:7px 2px 0;font-style:italic;}
+    .stat-nota b{color:var(--text);font-style:normal;}
+
+/* ─── PADRAO PD ─── cabecalho e painel de controles ───────────────────
+   Nao editar por mapa: este bloco e identico nos 17 e e regerado pelo
+   padroniza.py. Mudanca aqui vale para todos. */
+
+/* 1. link de volta ao Portal, sempre branco.
+   qgis2web.css faz "a { color:#444 !important }" e venceria sem o nosso
+   !important - foi o que deixou censo2022, legislacao, queimadas e
+   meioambiente com o texto escuro. */
+#pd-back, #portal-back-btn {
+    color: rgba(255,255,255,.88) !important;
+    text-decoration: none !important;
+}
+#pd-back:hover, #portal-back-btn:hover { color: var(--accent) !important; }
+
+/* 2. Exportar fora do cabecalho. O botao e removido do HTML; a regra fica
+   como rede de protecao caso algum mapa novo chegue com ele. */
+#pd-export, #export-btn { display: none !important; }
+
+/* 6. Toggles SEMPRE a direita. As linhas ja sao flex nos 17, entao
+   order+margin-left basta e nao se mexe no DOM. */
+/* Linha de camada: .ltr e o toggle .tg nos dezessete (itens 12 e 13). */
+.ltr .tg {
+    order: 99;
+    margin-left: auto;
+    flex-shrink: 0;
+}
+.ltr .layer-name { flex: 1 1 auto; }
+
+/* 4. Titulo do painel de controles, no mesmo registro do titulo da
+   Legenda: Outfit, caixa alta, espacado, com fio embaixo. */
+.pd-ph {
+    font-family: 'Outfit', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--accent, #FFEF00);
+    padding: 13px 16px 11px;
+    border-bottom: 1px solid var(--border, rgba(255,255,255,.1));
+    flex-shrink: 0;
+}
+body.sem-busca #map-search { display: none !important; }
+/* 15. Sem controles de zoom e de medicao do Leaflet, nos dezessete.
+   A caixa de busca de endereco existe so na legislacao; onde ela saiu,
+   o contenedor de sugestoes continua no DOM, escondido, porque o codigo
+   de busca escreve nele no carregamento. */
+.leaflet-control-zoom,
+.leaflet-control-measure,
+.leaflet-measure,
+.leaflet-control-geolocate,
+.leaflet-control-locate { display: none !important; }
+/* 16. Sem a etiqueta de fonte no cabecalho. Ela ficava entre o espacador
+   e o botao Portal, com o nome do mapa e a fonte do dado ("Censo 2022 ·
+   IBGE", "SEADE · IBGE 2022"). Sai dos dezessete: a fonte do dado consta
+   na pagina de metadados e no relatorio, nao no cabecalho do mapa.
+   O espacador .sep (flex:1) fica - e ele que encosta os botoes a direita. */
+#pd-header .hbadge,
+#pd-header .header-badge,
+header .header-badge { display: none !important; }
+/* 17. Grupo de botoes no lugar da lista suspensa. Os valores vem do
+   censo2022, que ja era assim; os mapas que tinham <select> nao
+   traziam estas regras. */
+.pd-sel-btns { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.pd-sel-btns .var-b {
+    background: var(--bg-card, rgba(255,255,255,.04));
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Raleway', sans-serif;
+    font-size: 11px; font-weight: 500;
+    padding: 6px 10px; border-radius: 6px; cursor: pointer;
+    transition: all .15s;
+    flex: 1 1 auto; min-width: 0; white-space: nowrap;
+}
+.pd-sel-btns .var-b:hover:not(.on) {
+    color: var(--text); border-color: rgba(255,255,255,.22);
+}
+.pd-sel-btns .var-b.on {
+    border-color: var(--accent); color: var(--accent);
+    background: rgba(255,239,0,.09); font-weight: 600;
+}
+/* o aviso de leitura travada nao aparece em mapa nenhum */
+.iz-trava { display: none !important; }
+/* 18. Cabecalho de grupo dentro da secao Camadas. Mesmo tratamento
+   do .var-grupo do censo2022: a secao continua se chamando CAMADAS,
+   e os grupos sao subtitulos dentro dela. */
+.pd-grupo {
+    font-family: 'Outfit', sans-serif;
+    font-size: 9.5px; font-weight: 700;
+    letter-spacing: .07em; text-transform: uppercase;
+    color: var(--muted);
+    margin: 14px 0 7px;
+}
+.pd-grupo:first-of-type { margin-top: 8px; }
+/* 20. Linha de legenda clicavel: o clique ISOLA a classe. A apagada
+   e a que ficou de fora, nao a desligada - por isso .off e um
+   esmaecimento, e nao um risco. */
+/* 21. O CAMPO CAMADAS TEM UMA MEDIDA SO.
+   A linha de camada tem 30px - era 26 no censo, 28 no equipamentos,
+   33 na legislacao.
+   A linha de opacidade era de duas construcoes (.opr em oito mapas,
+   .opacity-row em quatro) e o slider caia em dois recuos, 86px e
+   99-103px, com largura de 138 a 213. Agora o rotulo tem largura
+   fixa, o valor tambem, e o slider ocupa o que sobra: o recuo passa a
+   ser o mesmo em todos sem depender do tamanho do texto. */
+/* a largura do painel era 300, 310, 318 e 320. Uma so: 300. Ela entra
+   na conta do recuo de tudo que mora dentro, inclusive do slider.
+
+   SO NO ESTADO ABERTO. A primeira versao valia sempre, e travou o
+   recolher nos dezesseis: a regra de recolher zera width e min-width,
+   mas nao o flex, e um flex-basis de 300px ganha de width:0 dentro de
+   um contenedor flex. O painel ficava aberto com o botao Controles
+   dizendo que tinha fechado. */
+#sb:not(.hidden):not(.collapsed),
+#rb:not(.hidden):not(.collapsed) {
+    width: 300px !important; flex: 0 0 300px !important;
+}
+/* a linha de camada: 30px. O recuo horizontal fica como cada mapa o
+   tem - e ele que alinha o texto -, mas o vertical e o mesmo: era 7px
+   na legislacao contra 6px nos demais, e a linha saia a 33px. Linha
+   mais alta que 30 so quando o proprio rotulo quebra em duas, como no
+   "Unidades Basicas de Saude e area a 500 m" do digitais. */
+#sb .ltr { min-height: 30px; padding-top: 6px; padding-bottom: 6px; }
+/* Tentei forcar line-height:18px no rotulo para fechar os 31px da
+   legislacao em 30. Nao fechou, e esticou o rotulo de duas linhas do
+   digitais de 40 para 48px. Revertido: 1px na legislacao nao vale
+   8px de regressao noutro mapa. */
+#sb .opr,
+#sb .opacity-row {
+    display: flex; align-items: center; gap: 9px;
+    min-height: 30px;
+}
+/* O recuo proprio era 0 num mapa, 30 noutro e 34 noutro. Quem o define
+   agora e o bloco PAINEL PD, copiando o da linha de camada irma: o
+   recuo mora na secao em cinco mapas e na propria linha em sete, e o
+   nome da classe nao distingue os dois casos - cadastro e infrabasica
+   usam .panel-section SEM recuo, ao contrario do censo. */
+#sb .opr > label,
+#sb .opr > span:first-child,
+#sb .opacity-row > label,
+#sb .opacity-row > label {
+    /* valores da casa, os mesmos dos oito mapas que ja tinham a linha:
+       corpo 10px, cor --muted, 58px de largura FIXA. Sem isso o rotulo
+       "Opacidade" que os quatro convertidos ganharam herdava o corpo do
+       painel e saia a 16px, com o slider empurrado para a direita. */
+    font-family: 'Raleway', sans-serif;
+    font-size: 10px; color: var(--muted);
+    flex: 0 0 58px; width: 58px; min-width: 58px; max-width: 58px;
+}
+#sb .opr input[type="range"],
+#sb .opacity-row input[type="range"] {
+    flex: 1 1 auto; min-width: 0; height: 3px; margin: 0;
+    accent-color: var(--accent); cursor: pointer;
+}
+#sb .opr > span, #sb .opr .opacity-label, #sb .opr output,
+#sb .opacity-row > span, #sb .opacity-row .opacity-label,
+#sb .opacity-row output {
+    font-family: 'Raleway', sans-serif;
+    font-size: 10px; color: var(--muted);
+    flex: 0 0 30px; width: 30px; text-align: right;
+}
+#rb .ck { cursor: pointer; }
+#rb .ck.off { opacity: .32; }
+#rb .ck:hover { opacity: 1; }
+
+/* 11. UMA SO CONSTRUCAO DE LAYOUT, a do censo2022: #app em flex, os
+   paineis como irmaos que ocupam espaco de verdade, o mapa num
+   #map-wrap com flex:1. Assim o rodape, dentro do #map-wrap, nunca
+   passa por baixo de painel nenhum - nao por compensacao, por
+   construcao.
+   #app e fixed logo abaixo do cabecalho para nao mexer no header de
+   cada mapa, que ja esta uniformizado e funciona. */
+#app {
+    position: fixed;
+    top: var(--header-h, 52px);
+    left: 0; right: 0; bottom: 0;
+    display: flex;
+    min-height: 0;
+}
+/* os paineis deixam de flutuar: viram colunas do flex */
+#app > .pane, #app > #sb, #app > #rb,
+#app > #sidebar, #app > #pd-sidebar {
+    position: relative !important;
+    top: auto !important; bottom: auto !important;
+    left: auto !important; right: auto !important;
+    height: auto !important;
+    flex: 0 0 auto;
+    transition: width .25s ease, opacity .25s ease;
+}
+/* recolher = largura zero, como no censo; nada de translate, que
+   deixaria o painel fora da tela mas ainda ocupando a coluna */
+#app > #sb.hidden, #app > #rb.hidden,
+#app > #sidebar.hidden, #app > #sidebar.collapsed,
+#app > #pd-sidebar.hidden, #app > #pd-sidebar.collapsed {
+    width: 0 !important;
+    min-width: 0 !important;
+    opacity: 0;
+    transform: none !important;
+    border: none !important;
+    overflow: hidden;
+    pointer-events: none;
+}
+#map-wrap {
+    flex: 1 1 auto;
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+}
+#map-wrap > #map {
+    position: relative !important;
+    top: auto !important; left: auto !important;
+    right: auto !important; bottom: auto !important;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+/* 10. Barra de escala e rodape de zoom/coordenadas, iguais nos 17.
+   O rodape e filho do proprio contenedor do mapa, que o Leaflet ja deixa
+   com position:relative - assim nao e preciso mexer no layout de nenhum
+   mapa. pointer-events:none para que passar o cursor sobre ele nao
+   congele as coordenadas. */
+#bottom-bar {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 28px;
+    background: rgba(1,48,90,0.92);
+    backdrop-filter: blur(6px);
+    border-top: 1px solid var(--border, rgba(255,255,255,.1));
+    display: flex; align-items: center;
+    padding: 0 12px; gap: 16px;
+    z-index: 1000;
+    font-family: 'Raleway', sans-serif;
+    font-size: 10px;
+    color: var(--text-muted, var(--muted, #a8cce8));
+    pointer-events: none;
+}
+#coords-display { font-variant-numeric: tabular-nums; }
+#zoom-display { margin-left: auto; font-variant-numeric: tabular-nums; }
+
+.leaflet-control-scale { margin-bottom: 34px !important; }
+/* a regua retirada do canto escondido do Leaflet */
+.leaflet-control-scale.pd-escala {
+    /* display forcado: a legislacao esconde .leaflet-control por CSS
+       proprio, e a regua ficava posicionada certo, com o texto certo,
+       e invisivel. */
+    display: block !important;
+    position: absolute !important;
+    left: 10px; bottom: 34px;
+    margin: 0 !important;
+    z-index: 1000;
+    pointer-events: none;
+}
+.leaflet-control-scale.pd-escala .leaflet-control-scale-line {
+    display: block !important;
+}
+.leaflet-control-scale-line {
+    background: rgba(1,48,90,0.85) !important;
+    border-color: var(--text-muted, var(--muted, #a8cce8)) !important;
+    color: var(--text-muted, var(--muted, #a8cce8)) !important;
+    font-family: 'Raleway', sans-serif !important;
+    font-size: 10px !important;
+    font-variant-numeric: tabular-nums;
+}
+/* ─── fim do PADRAO PD ─────────────────────────────────────────────── */
+</style>
+<script>
+/* ─── ESCALA PD (1/2) ─── anota o mapa assim que ele e criado ────────
+   Precisa vir ANTES do leaflet.js. Varios mapas guardam a instancia em
+   const/let de topo de script, que nao cria propriedade em window: sem
+   isto, o bloco do rodape nao teria como alcanca-los. */
+(function () {
+  window.__pdMapas = window.__pdMapas || [];
+  function espia(Lobj) {
+    if (!Lobj || typeof Lobj.map !== 'function' || Lobj.map.__pd) return;
+    var orig = Lobj.map;
+    var nova = function () {
+      var inst = orig.apply(this, arguments);
+      try { window.__pdMapas.push(inst); } catch (e) { }
+      return inst;
+    };
+    nova.__pd = true;
+    try { Object.setPrototypeOf(nova, orig); } catch (e) { }
+    for (var k in orig) { try { nova[k] = orig[k]; } catch (e) { } }
+    try { Lobj.map = nova; } catch (e) { }
+  }
+  if (window.L) { espia(window.L); return; }
+  var _L;
+  try {
+    Object.defineProperty(window, 'L', {
+      configurable: true,
+      get: function () { return _L; },
+      set: function (v) { _L = v; espia(v); }
+    });
+  } catch (e) { }
+})();
+</script>
+</head>
+<body>
+
+<!-- CABECALHO -->
+<div id="pd-header">
+    <div class="logo-dot"></div>
+    <div>
+        <h1>Queimadas <span>Focos de Incêndio</span></h1>
+        <p class="sub">Revisão do Plano Diretor · Bragança Paulista</p>
+    </div>
+    <div class="sep"></div>
+    <a id="pd-back" href="../mapas.html">&#8592; Portal</a>
+    <button id="pd-panel" onclick="toggleSidebar()">&#9776; Controles</button>
+    <button id="pd-legenda" onclick="toggleLegenda()">&#9636; Legenda</button>
+</div>
+
+<!-- APP -->
+<div id="app">
+<div id="sb">
+<div id="sidebar-scroll">
+<div class="pd-ph">Controles</div>
+
+    <!-- Basemap -->
+    
+
+    <!-- Filtro de Ano -->
+    <div class="panel-section">
+        <p class="section-label">Filtrar por ano</p>
+        <div class="year-filter-grid">
+            <button class="year-btn all-btn active" onclick="setYearFilter('all')">Todos</button>
+            <button class="year-btn" onclick="setYearFilter('2015')">2015</button>
+            <button class="year-btn" onclick="setYearFilter('2016')">2016</button>
+            <button class="year-btn" onclick="setYearFilter('2017')">2017</button>
+            <button class="year-btn" onclick="setYearFilter('2018')">2018</button>
+            <button class="year-btn" onclick="setYearFilter('2019')">2019</button>
+            <button class="year-btn" onclick="setYearFilter('2020')">2020</button>
+            <button class="year-btn" onclick="setYearFilter('2021')">2021</button>
+            <button class="year-btn" onclick="setYearFilter('2022')">2022</button>
+            <button class="year-btn" onclick="setYearFilter('2023')">2023</button>
+            <button class="year-btn" onclick="setYearFilter('2024')">2024</button>
+            <button class="year-btn" onclick="setYearFilter('2025')">2025</button>
+        </div>
+        <div class="stats-bar">
+            <div class="stat-item">
+                <span class="stat-num" id="stat-focos">—</span>
+                <span class="stat-label">Detecções</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-num" id="stat-eventos">—</span>
+                <span class="stat-label">Focos distintos</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-num" id="stat-ano">Todos</span>
+                <span class="stat-label">Período</span>
+            </div>
+        </div>
+
+    <!-- Filtro de Mês -->
+    <div class="panel-section">
+        <p class="section-label">Filtrar por mês</p>
+        <div class="year-filter-grid">
+            <button class="mes-btn all-btn active" onclick="setMesFilter('all')">Todos</button>
+            <button class="mes-btn" onclick="setMesFilter(1)">jan</button>
+            <button class="mes-btn" onclick="setMesFilter(2)">fev</button>
+            <button class="mes-btn" onclick="setMesFilter(3)">mar</button>
+            <button class="mes-btn" onclick="setMesFilter(4)">abr</button>
+            <button class="mes-btn" onclick="setMesFilter(5)">mai</button>
+            <button class="mes-btn" onclick="setMesFilter(6)">jun</button>
+            <button class="mes-btn" onclick="setMesFilter(7)">jul</button>
+            <button class="mes-btn" onclick="setMesFilter(8)">ago</button>
+            <button class="mes-btn" onclick="setMesFilter(9)">set</button>
+            <button class="mes-btn" onclick="setMesFilter(10)">out</button>
+            <button class="mes-btn" onclick="setMesFilter(11)">nov</button>
+            <button class="mes-btn" onclick="setMesFilter(12)">dez</button>
+        </div>
+        <div id="saz-graf"></div>
+        <p class="stat-nota">Três em cada quatro focos caem entre junho e setembro.</p>
+    </div>
+        <p class="stat-nota">Dezesseis satélites alimentam a série e o mesmo
+        incêndio costuma ser visto por vários deles. Agrupando as detecções
+        vizinhas em até 1&nbsp;km e 24&nbsp;h, das 1.537 detecções restam
+        <b>702 focos distintos</b> — é sobre eles que a recorrência é
+        calculada, e é o que o mapa desenha por padrão.</p>
+        <div class="frp-warning" id="frp-warning">
+            <strong>Sem potência radiativa neste período</strong>
+            <span id="frp-total-detected"></span> não trazem FRP no extrato do INPE. Elas aparecem no mapa com tamanho neutro: a detecção é válida, só não há medida de intensidade.
+        </div>
+    </div>
+
+    <!-- Camadas -->
+    <div class="panel-section">
+        <p class="section-label">Camadas</p>
+
+        <div class="layer-item" style="position:relative">
+            <div class="ltr">
+                <label class="tg"><input type="checkbox" id="tog-focos" checked onchange="toggleLayerPane('pane_Queimadas_UsodoSolo_5',this.checked)"><span class="trk"></span></label>
+                <span class="layer-icon">🔥</span><span class="layer-name">Focos de Queimada</span>
+            </div>
+            
+            <div class="bmr" style="margin-top:8px">
+                <button class="bmb modo-btn on" onclick="setModoFocos('eventos',this)">Focos distintos</button>
+                <button class="bmb modo-btn" onclick="setModoFocos('deteccoes',this)">Detecções</button>
+            </div>
+        </div>
+
+        <div class="layer-item" style="position:relative">
+            <div class="ltr">
+                <label class="tg"><input type="checkbox" id="tog-heat" checked onchange="toggleHeatmap(this.checked)"><span class="trk"></span></label>
+                <span class="layer-icon">🌡️</span><span class="layer-name">Recorrência de Focos</span>
+            </div>
+            
+            <div class="opr"><label>Opacidade</label><input type="range" min="0" max="100" value="60" oninput="setHeatOpacity(this.value)"><span class="opacity-label" id="op-heat-val">60%</span></div>
+            <p class="stat-nota" id="calor-serie" style="display:none">A recorrência continua mostrando <b>a série inteira</b>; o filtro de ano age sobre os focos.</p>
+        </div>
+
+        <div class="layer-item" style="position:relative">
+            <div class="ltr">
+                <label class="tg"><input type="checkbox" id="tog-hidro" checked onchange="toggleHidro(this.checked)"><span class="trk"></span></label>
+                <span class="layer-icon">💧</span><span class="layer-name">Hidrografia</span>
+            </div>
+            
+        </div>
+
+        <div class="layer-item" style="position:relative">
+            <div class="ltr">
+                <label class="tg"><input type="checkbox" id="tog-bacias" checked onchange="toggleLayerPane('pane_BACIAS_HIDROGRAFICAS_4',this.checked)"><span class="trk"></span></label>
+                <span class="layer-icon">🔲</span><span class="layer-name">Bacias Hidrográficas</span>
+            </div>
+            
+        </div>
+
+        <div class="layer-item" style="position:relative">
+            <div class="ltr">
+                <label class="tg"><input type="checkbox" id="tog-bairros" checked onchange="toggleLayerPane('pane_BAIRROS_IBGE_7',this.checked)"><span class="trk"></span></label>
+                <span class="layer-icon">🏘️</span><span class="layer-name">Bairros (IBGE)</span>
+            </div>
+            
+        </div>
+
+        <div class="layer-item" style="position:relative">
+            <div class="ltr">
+                <label class="tg"><input type="checkbox" id="tog-limite" checked onchange="toggleLayerPane('pane_LIMITE_MUNICIPAL_8',this.checked)"><span class="trk"></span></label>
+                <span class="layer-icon">▭</span><span class="layer-name">Perímetro municipal</span>
+            </div>
+            
+        </div>
+
+        <!-- O mapa base nao se desliga nem muda de opacidade: e
+             referencia de localizacao, nao camada tematica. O padrao do
+             portal oferece so a escolha entre os tres fundos, na secao
+             "Mapa base" logo abaixo. -->
+    </div>
+<div class="panel-section">
+        <p class="section-label">Mapa base</p>
+        <div class="bmr">
+            <button class="bmb" onclick="setBasemap('dark')" id="bm-dark">Escuro</button>
+            <button class="bmb" onclick="setBasemap('osm')" id="bm-osm">Mapa</button>
+            <button class="bmb on" onclick="setBasemap('satellite')" id="bm-satellite">Satélite</button>
+        </div>
+    </div>
+
+    <!-- Legenda -->
+
+
+    <!-- Info -->
+
+
+</div></div><!-- /sidebar-scroll /sidebar -->
+
+<!-- MAP -->
+<div id="map-wrap">
+    <div id="map"></div>
+    <div id="bottom-bar"><span id="coords-display">—</span><span id="zoom-display">Zoom: —</span></div>
+</div>
+    <div id="rb">
+      <div class="rb-head">Legenda e informações</div>
+      <div class="rb-body">
+    <div id="info-panel" class="panel-section">
+        <p class="section-label">Dados do foco selecionado</p>
+        <div id="info-content">
+            <div class="placeholder"><span class="ph-icon">🔥</span><p>Passe o cursor sobre um foco ou sobre a superfície de recorrência para ver os dados. Clique para travar a leitura.</p></div>
+        </div>
+    </div>
+    <div class="panel-section">
+        <p class="section-label">Análise do território</p>
+        <div id="an-conteudo"></div>
+    </div>
+    <div class="panel-section">
+        <p class="section-label">Legenda do mapa</p>
+        <p style="font-size:9px;color:var(--muted);margin:0 0 6px;font-family:'Raleway',sans-serif">Foco de queimada — tamanho proporcional ao FRP (Fire Radiative Power). Anel tracejado: detecção sem FRP no extrato do INPE.</p>
+        <div style="display:flex;align-items:center;gap:10px;padding-left:2px">
+<div class="legend-row"><div style="width:6px;height:6px;border-radius:50%;background:#ff6b00;border:1px solid rgba(0,0,0,0.4);flex-shrink:0;margin:0 3px"></div>FRP baixo</div>
+<div class="legend-row"><div style="width:9px;height:9px;border-radius:50%;background:#ff6b00;border:1px solid rgba(0,0,0,0.4);flex-shrink:0;margin:0 1px"></div>FRP médio</div>
+<div class="legend-row"><div style="width:12px;height:12px;border-radius:50%;background:#ff6b00;border:1px solid rgba(0,0,0,0.4);flex-shrink:0;margin:0 0px"></div>FRP alto</div>
+        </div>
+        <div class="legend-row" style="margin-top:6px"><div style="width:11px;height:11px;border-radius:50%;background:rgba(255,107,0,0.35);border:1px dashed rgba(255,255,255,0.85);flex-shrink:0"></div>Sem FRP no extrato</div>
+        <p style="font-size:9px;color:var(--muted);margin:12px 0 5px;font-family:'Raleway',sans-serif">Recorrência de focos — intervalo esperado entre dois focos num mesmo km², pela taxa observada em 2015–2025.</p>
+        <div class="legend-row"><div class="sw-calor" style="background:#b5161a"></div>Crítica — 1 a cada 2 anos ou menos</div>
+        <div class="legend-row"><div class="sw-calor" style="background:#f04b1e"></div>Muito alta — 1 a cada 2 a 3 anos</div>
+        <div class="legend-row"><div class="sw-calor" style="background:#ff8c00"></div>Alta — 1 a cada 3 a 5 anos</div>
+        <div class="legend-row"><div class="sw-calor" style="background:#ffc14d"></div>Moderada — 1 a cada 5 a 10 anos</div>
+        <div class="legend-row"><div class="sw-calor" style="background:#ffe79a"></div>Baixa — 1 a cada 10 a 20 anos</div>
+        <p style="font-size:9px;color:var(--muted);margin:5px 0 0;font-family:'Raleway',sans-serif;font-style:italic">Os 190 km² sem cor estão a mais de 1 km de qualquer foco ou abaixo de 1 a cada 20 anos por km² — além do que uma década de série sustenta.</p>
+        <div class="legend-row" style="margin-top:6px"><div class="legend-line" style="background:rgba(34,108,220,1);height:1.5px"></div>Hidrografia</div>
+        <div class="legend-row"><div class="legend-line" style="background:rgba(34,108,220,0.8);height:2px;border-top:1px dashed rgba(34,108,220,1)"></div>Bacias Hidrográficas</div>
+    </div>
+      </div>
+    </div>
+
+</div><!-- /app -->
+
+<!-- EXPORT MODAL -->
+<div id="export-modal" style="display:none">
+    <div id="export-box">
+        <div id="export-title">&#8595; Exportar mapa</div>
+        <p id="export-desc">Escolha o formato. O mapa será capturado na visualização atual.</p>
+        <div id="export-btns">
+            <button class="exp-btn" onclick="doExport('jpeg')">Imagem JPEG</button>
+            <button class="exp-btn" onclick="doExport('pdf')">PDF</button>
+        </div>
+        <div id="export-status"></div>
+        <button id="export-close" onclick="closeExportModal()">Cancelar</button>
+    </div>
+</div>
+
+
+<!-- SCRIPTS — mesma ordem do original -->
+<script src="js/qgis2web_expressions.js"></script>
+<script src="js/leaflet.js"></script>
+<script src="js/leaflet.rotatedMarker.js"></script>
+<script src="js/leaflet.pattern.js"></script>
+<script src="js/leaflet-hash.js"></script>
+<script src="js/Autolinker.min.js"></script>
+<script src="data/hidrografia_linha_correo_2.js"></script>
+<script src="data/hidrografia_polgono_correo_3.js"></script>
+<script src="data/BACIAS_HIDROGRAFICAS_4.js"></script>
+<script src="data/Queimadas_UsodoSolo_5.js"></script>
+<script src="data/CALOR_RECORRENCIA_6.js"></script>
+<script src="data/BAIRROS_IBGE_7.js"></script>
+<script src="data/LIMITE_MUNICIPAL_8.js"></script>
+<script src="data/RESUMO_ANALISE_9.js"></script>
+<script>
+'use strict';
+
+        var map = L.map('map', {
+            zoomControl:false, maxZoom:28, minZoom:1
+        }).fitBounds([[-23.060938790319344,-46.75263785827507],[-22.81229695571768,-46.373725103663745]]);
+        var hash = new L.Hash(map);
+        map.attributionControl.setPrefix('<a href="https://github.com/qgis2web/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
+        var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
+        // remove popup's row if "visible-with-data"
+        function removeEmptyRowsFromPopupContent(content, feature) {
+         var tempDiv = document.createElement('div');
+         tempDiv.innerHTML = content;
+         var rows = tempDiv.querySelectorAll('tr');
+         for (var i = 0; i < rows.length; i++) {
+             var td = rows[i].querySelector('td.visible-with-data');
+             var key = td ? td.id : '';
+             if (td && td.classList.contains('visible-with-data') && feature.properties[key] == null) {
+                 rows[i].parentNode.removeChild(rows[i]);
+             }
+         }
+         return tempDiv.innerHTML;
+        }
+        // modify popup if contains media
+        function addClassToPopupIfMedia(content, popup) {
+            var tempDiv = document.createElement('div');
+            tempDiv.innerHTML = content;
+            var imgTd = tempDiv.querySelector('td img');
+            if (imgTd) {
+                var src = imgTd.getAttribute('src');
+                if (/\.(jpg|jpeg|png|gif|bmp|webp|avif)$/i.test(src)) {
+                    popup._contentNode.classList.add('media');
+                    setTimeout(function() {
+                        popup.update();
+                    }, 10);
+                } else if (/\.(mp3|wav|ogg|aac)$/i.test(src)) {
+                    var audio = document.createElement('audio');
+                    audio.controls = true;
+                    audio.src = src;
+                    imgTd.parentNode.replaceChild(audio, imgTd);
+                    popup._contentNode.classList.add('media');
+                    setTimeout(function() {
+                        popup.setContent(tempDiv.innerHTML);
+                        popup.update();
+                    }, 10);
+                } else if (/\.(mp4|webm|ogg|mov)$/i.test(src)) {
+                    var video = document.createElement('video');
+                    video.controls = true;
+                    video.src = src;
+                    video.style.width = "400px";
+                    video.style.height = "300px";
+                    video.style.maxHeight = "60vh";
+                    video.style.maxWidth = "60vw";
+                    imgTd.parentNode.replaceChild(video, imgTd);
+                    popup._contentNode.classList.add('media');
+                    // Aggiorna il popup quando il video carica i metadati
+                    video.addEventListener('loadedmetadata', function() {
+                        popup.update();
+                    });
+                    setTimeout(function() {
+                        popup.setContent(tempDiv.innerHTML);
+                        popup.update();
+                    }, 10);
+                } else {
+                    popup._contentNode.classList.remove('media');
+                }
+            } else {
+                popup._contentNode.classList.remove('media');
+            }
+        }
+        var bounds_group = new L.featureGroup([]);
+        function setBounds() {
+        }
+        map.createPane('pane_GoogleSatellite_0');
+        map.getPane('pane_GoogleSatellite_0').style.zIndex = 400;
+        var layer_GoogleSatellite_0 = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            pane: 'pane_GoogleSatellite_0',
+            opacity: 0.7,
+            attribution:'Esri, Maxar, Earthstar Geographics',
+            minZoom: 1,
+            maxZoom: 28,
+            minNativeZoom: 0,
+            maxNativeZoom: 20
+        });
+        layer_GoogleSatellite_0;
+        map.addLayer(layer_GoogleSatellite_0);
+        function pop_hidrografia_linha_correo_2(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['fid'] !== null ? autolinker.link(String(feature.properties['fid']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['id'] !== null ? autolinker.link(String(feature.properties['id']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Name'] !== null ? autolinker.link(String(feature.properties['Name']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['description'] !== null ? autolinker.link(String(feature.properties['description']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+        }
+
+        function style_hidrografia_linha_correo_2_0() {
+            return {
+                pane: 'pane_hidrografia_linha_correo_2',
+                opacity: 1,
+                color: 'rgba(34,108,220,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: false,
+            }
+        }
+        map.createPane('pane_hidrografia_linha_correo_2');
+        map.getPane('pane_hidrografia_linha_correo_2').style.zIndex = 402;
+        map.getPane('pane_hidrografia_linha_correo_2').style['mix-blend-mode'] = 'normal';
+        var layer_hidrografia_linha_correo_2 = new L.geoJson(json_hidrografia_linha_correo_2, {
+            attribution: '',
+            interactive: false,
+            dataVar: 'json_hidrografia_linha_correo_2',
+            layerName: 'layer_hidrografia_linha_correo_2',
+            pane: 'pane_hidrografia_linha_correo_2',
+            onEachFeature: pop_hidrografia_linha_correo_2,
+            style: style_hidrografia_linha_correo_2_0,
+        });
+        bounds_group.addLayer(layer_hidrografia_linha_correo_2);
+        map.addLayer(layer_hidrografia_linha_correo_2);
+        function pop_hidrografia_polgono_correo_3(feature, layer) {
+            var popupContent = '<table>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+        }
+
+        function style_hidrografia_polgono_correo_3_0() {
+            return {
+                pane: 'pane_hidrografia_polgono_correo_3',
+                opacity: 1,
+                color: 'rgba(34,108,220,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(34,108,220,1.0)',
+                interactive: false,
+            }
+        }
+        map.createPane('pane_hidrografia_polgono_correo_3');
+        map.getPane('pane_hidrografia_polgono_correo_3').style.zIndex = 403;
+        map.getPane('pane_hidrografia_polgono_correo_3').style['mix-blend-mode'] = 'normal';
+        var layer_hidrografia_polgono_correo_3 = new L.geoJson(json_hidrografia_polgono_correo_3, {
+            attribution: '',
+            interactive: false,
+            dataVar: 'json_hidrografia_polgono_correo_3',
+            layerName: 'layer_hidrografia_polgono_correo_3',
+            pane: 'pane_hidrografia_polgono_correo_3',
+            onEachFeature: pop_hidrografia_polgono_correo_3,
+            style: style_hidrografia_polgono_correo_3_0,
+        });
+        bounds_group.addLayer(layer_hidrografia_polgono_correo_3);
+        map.addLayer(layer_hidrografia_polgono_correo_3);
+        function style_BACIAS_HIDROGRAFICAS_4_0() {
+            return {
+                pane: 'pane_BACIAS_HIDROGRAFICAS_4',
+                opacity: 1,
+                color: 'rgba(34,108,220,1.0)',
+                dashArray: '20.0,4.0',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 4.0, 
+                fillOpacity: 0,
+                interactive: true,
+            }
+        }
+        map.createPane('pane_BACIAS_HIDROGRAFICAS_4');
+        map.getPane('pane_BACIAS_HIDROGRAFICAS_4').style.zIndex = 404;
+        map.getPane('pane_BACIAS_HIDROGRAFICAS_4').style['mix-blend-mode'] = 'normal';
+        var layer_BACIAS_HIDROGRAFICAS_4 = new L.geoJson(json_BACIAS_HIDROGRAFICAS_4, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_BACIAS_HIDROGRAFICAS_4',
+            layerName: 'layer_BACIAS_HIDROGRAFICAS_4',
+            pane: 'pane_BACIAS_HIDROGRAFICAS_4',
+            style: style_BACIAS_HIDROGRAFICAS_4_0,
+        });
+        bounds_group.addLayer(layer_BACIAS_HIDROGRAFICAS_4);
+        map.addLayer(layer_BACIAS_HIDROGRAFICAS_4);
+        map.createPane('pane_Queimadas_UsodoSolo_5');
+        map.getPane('pane_Queimadas_UsodoSolo_5').style.zIndex = 408;
+        map.getPane('pane_Queimadas_UsodoSolo_5').style['mix-blend-mode'] = 'normal';
+        function style_Queimadas_UsodoSolo_5_0(feature) {
+            var temFrp = feature.properties['FRP'] != null && feature.properties['FRP'] !== '';
+            var frp   = temFrp ? (parseFloat(feature.properties['FRP']) || 2) : null;
+            var risco = parseFloat(feature.properties['RiscoFogo']) || 0;
+            // Cor única: o ponto diz apenas que houve fogo ali. A classificação
+            // por uso do solo saiu — ela vem de um recorte do MapBiomas feito
+            // para outro estudo, sobre áreas do CAR, e não é objeto deste mapa.
+            // O que o ponto ainda codifica é o FRP, no tamanho.
+            var cor = '#ff6b00';
+            // Sem FRP não é fogo fraco, é medida ausente: dar a esses focos o
+            // menor raio os faria parecer de baixa intensidade. Recebem um
+            // tamanho intermediário e o anel tracejado, que diz "sem medida".
+            var radius = temFrp ? Math.min(12, Math.max(4, 4 + Math.sqrt(frp) * 0.8)) : 6;
+            var fillOp = risco > 0 ? Math.max(0.5, Math.min(1.0, risco)) : 0.75;
+            return {
+                pane:        'pane_Queimadas_UsodoSolo_5',
+                radius:      radius,
+                color:       temFrp ? 'rgba(0,0,0,0.4)' : 'rgba(255,255,255,0.85)',
+                weight:      temFrp ? 0.8 : 1.1,
+                dashArray:   temFrp ? null : '2,2',
+                fill:        true,
+                fillOpacity: temFrp ? fillOp : 0.35,
+                fillColor:   cor,
+                interactive: true,
+            };
+        }
+        var layer_Queimadas_UsodoSolo_5 = new L.geoJson(json_Queimadas_UsodoSolo_5, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_Queimadas_UsodoSolo_5',
+            layerName: 'layer_Queimadas_UsodoSolo_5',
+            pane: 'pane_Queimadas_UsodoSolo_5',
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.circleMarker(latlng, style_Queimadas_UsodoSolo_5_0(feature));
+            },
+        });
+        // Todas as detecções entram no mapa. O FRP é um atributo entre outros:
+        // a sua ausência não desfaz a detecção. O INPE não publicou FRP para
+        // 2015, 2016 e 2017 neste extrato — ocultá-los apagava três dos onze
+        // anos da série.
+        bounds_group.addLayer(layer_Queimadas_UsodoSolo_5);
+        map.addLayer(layer_Queimadas_UsodoSolo_5);
+
+
+        // ── SUPERFÍCIE DE RECORRÊNCIA ─────────────────────────────────────
+        // O mapa de calor anterior era desenhado em pixels de tela: o raio
+        // acompanhava o zoom e as manchas mudavam de tamanho e de forma a cada
+        // aproximação, de modo que a leitura não era estável nem mensurável.
+        // Esta camada é uma superfície de densidade calculada em metros e
+        // recortada em classes: a geometria é fixa no território e só muda de
+        // escala junto com o mapa. Ver METODO_CALOR no rodapé do arquivo.
+        map.createPane('pane_CALOR_RECORRENCIA_6');
+        map.getPane('pane_CALOR_RECORRENCIA_6').style.zIndex = 405;
+
+        var CALOR_CORES = {1:'#ffe79a', 2:'#ffc14d', 3:'#ff8c00', 4:'#f04b1e', 5:'#b5161a'};
+        var _calorOp = 0.60;
+
+        function estiloCalor(f) {
+            return {pane:'pane_CALOR_RECORRENCIA_6', stroke:true,
+                    color:'rgba(0,0,0,0.25)', weight:0.5, opacity:_calorOp,
+                    fill:true, fillColor:CALOR_CORES[f.properties.classe],
+                    fillOpacity:_calorOp};
+        }
+
+        var layer_CALOR_RECORRENCIA_6 = new L.geoJson(json_CALOR_RECORRENCIA, {
+            attribution:'', pane:'pane_CALOR_RECORRENCIA_6',
+            interactive:true, style:estiloCalor});
+        bounds_group.addLayer(layer_CALOR_RECORRENCIA_6);
+        map.addLayer(layer_CALOR_RECORRENCIA_6);
+
+        // ── BAIRROS (IBGE) ────────────────────────────────────────────────
+        // Entram como contorno, nao como mancha: a cor do mapa ja pertence a
+        // superficie de recorrencia. Cada bairro carrega as suas contas
+        // (focos, densidade, tendencia, exposicao) para a leitura no painel.
+        map.createPane('pane_BAIRROS_IBGE_7');
+        map.getPane('pane_BAIRROS_IBGE_7').style.zIndex = 407;
+
+        function estiloBairro(f) {
+            return {pane:'pane_BAIRROS_IBGE_7', stroke:true,
+                    color:'rgba(255,255,255,0.55)', weight:1.1, opacity:0.75,
+                    dashArray:null, fill:true, fillColor:'#ffffff', fillOpacity:0.001};
+        }
+        var layer_BAIRROS_IBGE_7 = new L.geoJson(json_BAIRROS_IBGE, {
+            attribution:'', pane:'pane_BAIRROS_IBGE_7',
+            interactive:true, style:estiloBairro});
+        bounds_group.addLayer(layer_BAIRROS_IBGE_7);
+        map.addLayer(layer_BAIRROS_IBGE_7);
+
+        // ── PERIMETRO MUNICIPAL ───────────────────────────────────────────
+        map.createPane('pane_LIMITE_MUNICIPAL_8');
+        map.getPane('pane_LIMITE_MUNICIPAL_8').style.zIndex = 409;
+        map.getPane('pane_LIMITE_MUNICIPAL_8').style.pointerEvents = 'none';
+        var layer_LIMITE_MUNICIPAL_8 = new L.geoJson(json_LIMITE_MUNICIPAL, {
+            attribution:'', pane:'pane_LIMITE_MUNICIPAL_8', interactive:false,
+            style:{pane:'pane_LIMITE_MUNICIPAL_8', color:'#FFEF00', weight:2.2,
+                   opacity:0.95, fill:false, lineJoin:'round'}});
+        bounds_group.addLayer(layer_LIMITE_MUNICIPAL_8);
+        map.addLayer(layer_LIMITE_MUNICIPAL_8);
+        L.ImageOverlay.include({
+            getBounds: function () {
+                return this._bounds;
+            }
+        });
+
+// ── BASEMAPS (substituindo o Google Satellite original) ──
+map.createPane('pane_base_gui');
+map.getPane('pane_base_gui').style.zIndex = 200;
+var BASEMAP_CONFIGS = {
+    satellite: {url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', opts:{attribution:'Esri, Maxar, Earthstar Geographics',maxZoom:28,maxNativeZoom:17,pane:'pane_base_gui'}},
+    osm:       {url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',  opts:{attribution:'Esri, HERE, Garmin, © OpenStreetMap',maxZoom:28,maxNativeZoom:17,pane:'pane_base_gui'}},
+    dark:      {url:'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', opts:{attribution:'Esri, HERE, Garmin, © OpenStreetMap',maxZoom:28,maxNativeZoom:16,pane:'pane_base_gui'}}
+};
+var curBM_gui = null;
+// Remove original satellite on startup — replaced by our switcher
+try { map.removeLayer(layer_GoogleSatellite_0); } catch(e){}
+
+var _baseOpacity = 0.70;
+
+function setBasemap(n) {
+    if (curBM_gui) map.removeLayer(curBM_gui);
+    var cfg = BASEMAP_CONFIGS[n];
+    curBM_gui = L.tileLayer(cfg.url, cfg.opts);
+    curBM_gui.setOpacity(_baseOpacity);
+    map.addLayer(curBM_gui);
+    ['satellite','osm','dark'].forEach(function(b){
+        document.getElementById('bm-'+b).classList.toggle('on', b===n);
+    });
+}
+// setBasemapOpacity e toggleBasemapLayer foram removidas com os
+// controles que as chamavam. _baseOpacity fica constante: o controle de
+// opacidade permitia zerar o fundo, que e desliga-lo por outro caminho.
+// Inicia com satélite
+setBasemap('satellite');
+
+// ── SIDEBAR ──────────────────────────────────────────────
+function _qRedimensiona(){ setTimeout(function(){ if(map&&map.invalidateSize) map.invalidateSize(); }, 320); }
+function toggleSidebar() { document.getElementById('sb').classList.toggle('hidden'); _qRedimensiona(); }
+function toggleLegenda() { var el=document.getElementById('rb'); if(!el) return;
+  el.classList.toggle('hidden'); _qRedimensiona(); }
+window.toggleLegenda = toggleLegenda;
+
+// ── BOTTOM BAR ────────────────────────────────────────────
+map.on('mousemove', function(e) {
+    document.getElementById('coords-display').textContent = 'Lat: '+e.latlng.lat.toFixed(5)+'  Lng: '+e.latlng.lng.toFixed(5);
+});
+map.on('zoomend', function() { document.getElementById('zoom-display').textContent = 'Zoom: '+map.getZoom(); });
+document.getElementById('zoom-display').textContent = 'Zoom: ' + map.getZoom();
+
+
+
+// ── RÓTULOS DOS BAIRROS ───────────────────────────────────────────────────
+// O centro do bounding box cai fora de polígono côncavo ou em forma de L, e o
+// nome acaba sobre o bairro vizinho. A âncora abaixo é o polo de
+// inacessibilidade — o ponto mais distante de qualquer borda, garantidamente
+// interno. Mesmo código usado no mapa de legislação.
+function polylabel(polygon, precision) {
+            precision = precision || 1.0;
+            var minX, minY, maxX, maxY;
+            var outerRing = polygon[0];
+            for (var i = 0; i < outerRing.length; i++) {
+                var p = outerRing[i];
+                if (!i || p[0] < minX) minX = p[0];
+                if (!i || p[1] < minY) minY = p[1];
+                if (!i || p[0] > maxX) maxX = p[0];
+                if (!i || p[1] > maxY) maxY = p[1];
+            }
+            var width  = maxX - minX;
+            var height = maxY - minY;
+            var cellSize = Math.min(width, height);
+            if (cellSize === 0) return [minX, minY];
+
+            // priority queue (max-heap por potencial máximo)
+            var queue = [];
+            function compare(a, b) { return b.max - a.max; }
+            function qpush(cell) {
+                queue.push(cell);
+                queue.sort(compare);
+            }
+
+            function Cell(x, y, h, polygon) {
+                this.x = x; this.y = y; this.h = h;
+                this.d = pointToPolygonDist(x, y, polygon);
+                this.max = this.d + this.h * Math.SQRT2;
+            }
+
+            // preenche com células iniciais
+            for (var x = minX; x < maxX; x += cellSize) {
+                for (var y = minY; y < maxY; y += cellSize) {
+                    qpush(new Cell(x + cellSize / 2, y + cellSize / 2, cellSize / 2, polygon));
+                }
+            }
+
+            var bestCell = new Cell(minX + width / 2, minY + height / 2, 0, polygon);
+            var bboxCell = new Cell(minX + width / 2, minY + height / 2, 0, polygon);
+            if (bboxCell.d > bestCell.d) bestCell = bboxCell;
+
+            var numIter = 0;
+            while (queue.length) {
+                var cell = queue.shift();
+                if (cell.d > bestCell.d) bestCell = cell;
+                if (cell.max - bestCell.d <= precision) continue;
+                var h = cell.h / 2;
+                qpush(new Cell(cell.x - h, cell.y - h, h, polygon));
+                qpush(new Cell(cell.x + h, cell.y - h, h, polygon));
+                qpush(new Cell(cell.x - h, cell.y + h, h, polygon));
+                qpush(new Cell(cell.x + h, cell.y + h, h, polygon));
+            }
+            return [bestCell.x, bestCell.y];
+        }
+
+        function pointToPolygonDist(x, y, polygon) {
+            var inside = false;
+            var minDistSq = Infinity;
+            for (var k = 0; k < polygon.length; k++) {
+                var ring = polygon[k];
+                for (var i = 0, len = ring.length, j = len - 1; i < len; j = i++) {
+                    var a = ring[i], b = ring[j];
+                    if ((a[1] > y) !== (b[1] > y) &&
+                        (x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0])) {
+                        inside = !inside;
+                    }
+                    minDistSq = Math.min(minDistSq, getSegDistSq(x, y, a, b));
+                }
+            }
+            return (inside ? 1 : -1) * Math.sqrt(minDistSq);
+        }
+function getSegDistSq(px, py, a, b) {
+            var x = a[0], y = a[1], dx = b[0] - x, dy = b[1] - y;
+            if (dx !== 0 || dy !== 0) {
+                var t = ((px - x) * dx + (py - y) * dy) / (dx * dx + dy * dy);
+                if (t > 1) { x = b[0]; y = b[1]; }
+                else if (t > 0) { x += dx * t; y += dy * t; }
+            }
+            dx = px - x; dy = py - y;
+            return dx * dx + dy * dy;
+        }
+
+    // area aproximada do anel, para escolher a maior parte de um multipoligono
+    function _pdAreaAnel(anel) {
+        var s = 0;
+        for (var i = 0, j = anel.length - 1; i < anel.length; j = i++) {
+            s += (anel[j][0] + anel[i][0]) * (anel[j][1] - anel[i][1]);
+        }
+        return Math.abs(s / 2);
+    }
+    // ponto dentro do anel, pela regra do cruzamento
+    function _pdDentroAnel(pt, anel) {
+        var d = false;
+        for (var i = 0, j = anel.length - 1; i < anel.length; j = i++) {
+            var a = anel[i], c = anel[j];
+            if (((a[1] > pt[1]) !== (c[1] > pt[1])) &&
+                (pt[0] < (c[0] - a[0]) * (pt[1] - a[1]) / (c[1] - a[1]) + a[0])) d = !d;
+        }
+        return d;
+    }
+    function _pdAncora(l) {
+        if (l._pdAnc !== undefined) return l._pdAnc;
+        var anc = null;
+        try {
+            var g = l.feature && l.feature.geometry;
+            if (g && (g.type === 'Polygon' || g.type === 'MultiPolygon')) {
+                // maior parte do multipoligono: o rotulo vai onde ha area
+                var partes = (g.type === 'Polygon') ? [g.coordinates] : g.coordinates;
+                var melhor = null, maior = -1;
+                for (var i = 0; i < partes.length; i++) {
+                    var a = _pdAreaAnel(partes[i][0]);
+                    if (a > maior) { maior = a; melhor = partes[i]; }
+                }
+                if (melhor) {
+                    // precisao proporcional ao tamanho, em graus
+                    var xs = melhor[0].map(function(p){return p[0];});
+                    var ys = melhor[0].map(function(p){return p[1];});
+                    var w = Math.max.apply(null, xs) - Math.min.apply(null, xs);
+                    var hh = Math.max.apply(null, ys) - Math.min.apply(null, ys);
+                    // Em feicao muito pequena ou muito fina, a precisao grosseira
+                    // fazia o polo cair fora do proprio anel. Confere o resultado
+                    // e refina ate ele ficar dentro; nao ficando, usa um ponto do
+                    // proprio contorno, que ao menos pertence a feicao.
+                    var prec = Math.max(Math.min(w, hh) / 60, 1e-9);
+                    var pole = null;
+                    for (var t = 0; t < 4; t++) {
+                        var cand = polylabel(melhor, prec);
+                        if (cand && isFinite(cand[0]) && isFinite(cand[1])
+                            && _pdDentroAnel(cand, melhor[0])) { pole = cand; break; }
+                        prec = prec / 20;
+                    }
+                    if (!pole) {
+                        var r0 = melhor[0];
+                        var v = r0[0], v2 = r0[1] || r0[0];
+                        pole = [(v[0] + v2[0]) / 2, (v[1] + v2[1]) / 2];
+                    }
+                    if (pole && isFinite(pole[0]) && isFinite(pole[1])) anc = L.latLng(pole[1], pole[0]);
+                }
+            } else if (g && (g.type === 'LineString' || g.type === 'MultiLineString')) {
+                // em linha, o meio do traçado: sempre sobre a própria via
+                var lns = (g.type === 'LineString') ? [g.coordinates] : g.coordinates;
+                var ml = null, maiorN = -1;
+                for (var k = 0; k < lns.length; k++) if (lns[k].length > maiorN) { maiorN = lns[k].length; ml = lns[k]; }
+                if (ml && ml.length) { var p = ml[Math.floor(ml.length / 2)]; anc = L.latLng(p[1], p[0]); }
+            }
+        } catch (e) { anc = null; }
+        if (!anc) { try { anc = l.getBounds().getCenter(); } catch (e2) { anc = null; } }
+        l._pdAnc = anc;
+        return anc;
+    }
+
+// Os rótulos ficam sempre ligados, num pane próprio acima dos bairros e
+// abaixo dos focos, sem capturar o cursor.
+map.createPane('pane_ROTULOS_BAIRRO');
+map.getPane('pane_ROTULOS_BAIRRO').style.zIndex = 410;
+map.getPane('pane_ROTULOS_BAIRRO').style.pointerEvents = 'none';
+
+var _rotBairro = [];
+function qzRotulosBairro() {
+    _rotBairro.forEach(function(m){ try { map.removeLayer(m); } catch(e){} });
+    _rotBairro = [];
+    layer_BAIRROS_IBGE_7.eachLayer(function(l){
+        var nome = l.feature && l.feature.properties && l.feature.properties.bairro;
+        if (!nome) return;
+        var anc = _pdAncora(l);
+        if (!anc) return;
+        var m = L.marker(anc, {
+            pane: 'pane_ROTULOS_BAIRRO', interactive: false, keyboard: false,
+            icon: L.divIcon({className:'rot-bairro', html:'<span>'+nome+'</span>',
+                             iconSize:[0,0], iconAnchor:[0,0]})
+        });
+        m.addTo(map);
+        m._pdArea = (l.feature.properties.area_km2 || 0);
+        _rotBairro.push(m);
+    });
+    qzDescolide();
+}
+
+// ── descolisão dos rótulos ────────────────────────────────────────────────
+// Com os 60 bairros ligados, os nomes se sobrepõem no centro adensado. A cada
+// movimento do mapa os rótulos são colocados do maior bairro para o menor, e
+// quem encosta em alguém já colocado fica oculto até haver espaço — o nome
+// reaparece sozinho ao aproximar. Preferir o bairro maior mantém visível a
+// referência de leitura, não o retalho.
+function qzDescolide() {
+    if (!_rotBairro.length) return;
+    var postos = [];
+    _rotBairro.slice().sort(function(a,b){ return (b._pdArea||0) - (a._pdArea||0); })
+    .forEach(function(m){
+        var el = m.getElement && m.getElement();
+        if (!el) return;
+        var sp = el.firstElementChild; if (!sp) { el.style.visibility=''; return; }
+        el.style.visibility = '';
+        var r = sp.getBoundingClientRect();
+        if (!r.width) return;
+        var cx = {l:r.left-2, t:r.top-1, r:r.right+2, b:r.bottom+1};
+        var bate = postos.some(function(o){
+            return !(cx.r < o.l || cx.l > o.r || cx.b < o.t || cx.t > o.b);
+        });
+        if (bate) el.style.visibility = 'hidden';
+        else postos.push(cx);
+    });
+}
+map.on('zoomend moveend', qzDescolide);
+qzRotulosBairro();
+
+// Os rótulos acompanham a camada: desligar bairros desliga os nomes.
+(function(){
+    var cx = document.getElementById('tog-bairros');
+    if (!cx) return;
+    cx.addEventListener('change', function(){
+        var pane = map.getPane('pane_ROTULOS_BAIRRO');
+        if (pane) pane.style.display = cx.checked ? '' : 'none';
+    });
+})();
+
+// ── TOGGLE CAMADAS ────────────────────────────────────────
+function toggleLayerPane(paneName, on) {
+    var p = map.getPane(paneName);
+    if (p) p.style.display = on ? '' : 'none';
+}
+function toggleHidro(on) {
+    toggleLayerPane('pane_hidrografia_linha_correo_2', on);
+    toggleLayerPane('pane_hidrografia_polgono_correo_3', on);
+}
+function toggleHeatmap(on) {
+    if (on) map.addLayer(layer_CALOR_RECORRENCIA_6);
+    else    map.removeLayer(layer_CALOR_RECORRENCIA_6);
+}
+function setHeatOpacity(v) {
+    document.getElementById('op-heat-val').textContent = v+'%';
+    _calorOp = v/100;
+    layer_CALOR_RECORRENCIA_6.setStyle(estiloCalor);
+}
+
+// ── TOOLTIP ⓘ ─────────────────────────────────────────────
+function toggleLayerTooltip(id) {
+    var el = document.getElementById(id); if(!el) return;
+    var was = el.classList.contains('visible');
+    document.querySelectorAll('.layer-tooltip').forEach(function(t){t.classList.remove('visible');});
+    if(!was) el.classList.add('visible');
+}
+document.addEventListener('click',function(e){ if(!e.target.closest('.layer-item')) document.querySelectorAll('.layer-tooltip').forEach(function(t){t.classList.remove('visible');}); });
+
+// ── FILTRO DE ANO ─────────────────────────────────────────
+var currentYear = 'all', currentMes = 'all';
+function setMesFilter(mes) {
+    currentMes = mes;
+    document.querySelectorAll('.mes-btn').forEach(function(b){ b.classList.remove('active'); });
+    var alvo = (mes === 'all') ? 'Todos'
+        : ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][mes-1];
+    var b = Array.from(document.querySelectorAll('.mes-btn')).find(function(x){ return x.textContent === alvo; });
+    if (b) b.classList.add('active');
+    setYearFilter(currentYear);
+}
+// barras de sazonalidade: altura pelo total do mes na serie, destaque no filtro
+function qzSazonal(feats) {
+    var el = document.getElementById('saz-graf'); if (!el) return;
+    var base = (typeof QZ_RESUMO !== 'undefined') ? QZ_RESUMO.meses : null;
+    if (!base) return;
+    var mx = Math.max.apply(null, base);
+    var MES = ['janeiro','fevereiro','março','abril','maio','junho','julho',
+               'agosto','setembro','outubro','novembro','dezembro'];
+    el.innerHTML = base.map(function(n,i){
+        var on = (currentMes !== 'all' && parseInt(currentMes) === i+1);
+        return '<div class="saz-b' + (on ? ' on' : '') + '" style="height:' +
+               Math.max(2, Math.round(100*n/mx)) + '%" title="' + MES[i] + ': ' + n + ' focos"></div>';
+    }).join('');
+}
+function setYearFilter(year) {
+    currentYear = year;
+    document.querySelectorAll('.year-btn').forEach(function(b){ b.classList.remove('active'); });
+    var btn = year === 'all'
+        ? document.querySelector('.all-btn')
+        : Array.from(document.querySelectorAll('.year-btn')).find(function(b){ return b.textContent === year; });
+    if (btn) btn.classList.add('active');
+
+    var all = typeof json_Queimadas_UsodoSolo_5 !== 'undefined' ? json_Queimadas_UsodoSolo_5.features : [];
+    // Ano e mes se combinam: o mes atravessa a serie inteira, de modo que
+    // "agosto" com "todos os anos" mostra os dez agostos da serie:
+    // 2015 a 2024, porque o extrato termina em abril de 2025.
+    var filtered = all.filter(function(f){
+        var p = f.properties;
+        if (year !== 'all' && parseInt(p['ano'] || 0) !== parseInt(year)) return false;
+        if (currentMes !== 'all' && parseInt(p['mes'] || 0) !== parseInt(currentMes)) return false;
+        return true;
+    });
+    layer_Queimadas_UsodoSolo_5.clearLayers();
+    layer_Queimadas_UsodoSolo_5.addData({type:'FeatureCollection', features:_qDesenhar(filtered)});
+    // clearLayers/addData refaz as subcamadas e leva junto os eventos: sem
+    // reconectar aqui, o cursor para de responder depois do primeiro filtro
+    qLigar(layer_Queimadas_UsodoSolo_5, showInfoFoco);
+    if (_qTrava) { _qTrava = false; clearInfoPanel(); }
+    document.getElementById('stat-focos').textContent = filtered.length.toLocaleString('pt-BR');
+    var MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+    var rotAno = (year === 'all' ? 'Todos' : year);
+    document.getElementById('stat-ano').textContent =
+        currentMes === 'all' ? rotAno : (MESES[currentMes-1] + (year==='all' ? '' : '/' + String(year).slice(2)));
+    qzSazonal(filtered);
+
+    // Aviso de dados incompletos
+    var TOTAL_DETECTED = {'2015':43, '2016':125, '2017':103, '2018':118, '2019':130, '2020':269, '2021':211, '2022':78, '2023':96, '2024':357, '2025':7};
+    var WITH_FRP       = {'2015':0, '2016':0, '2017':0, '2018':108, '2019':69, '2020':154, '2021':201, '2022':77, '2023':96, '2024':337, '2025':7};
+    var warnEl = document.getElementById('frp-warning');
+    var detectedEl = document.getElementById('frp-total-detected');
+    // os contadores: o que os satélites registraram e quantos focos distintos isso representa
+    var elD = document.getElementById('stat-focos'), elE = document.getElementById('stat-eventos');
+    if (elD) elD.textContent = filtered.length.toLocaleString('pt-BR');
+    if (elE) elE.textContent = _qEventos(filtered).toLocaleString('pt-BR');
+    // o FRP deixou de esconder feição: o aviso passa a dizer o que falta, não o que sumiu
+    var semFrp = filtered.filter(function(f){ return f.properties['FRP'] == null || f.properties['FRP'] === ''; }).length;
+    if (semFrp > 0) {
+        detectedEl.textContent = semFrp === filtered.length
+            ? 'Todas as ' + semFrp + ' detecções deste ano'
+            : semFrp + ' das ' + filtered.length + ' detecções';
+        warnEl.classList.add('visible');
+    } else {
+        warnEl.classList.remove('visible');
+    }
+
+    // A superfície de recorrência NÃO acompanha o filtro de ano. Ela é
+    // calculada sobre a série inteira porque é disso que vem a taxa:
+    // um ano isolado tem de 6 a 115 eventos em 512 km², amostra pequena
+    // demais para sustentar uma estimativa de densidade. Ao filtrar um ano,
+    // os pontos daquele ano são lidos sobre a recorrência de toda a série.
+    var avisoCalor = document.getElementById('calor-serie');
+    if (avisoCalor) avisoCalor.style.display = (year === 'all') ? 'none' : 'block';
+}
+// ── ANÁLISE DO TERRITÓRIO ─────────────────────────────────────────────────
+// Os quadros abaixo são fixos: descrevem a série inteira, como a superfície de
+// recorrência, e por isso não acompanham os filtros de ano e mês.
+function qzAnalise() {
+    var el = document.getElementById('an-conteudo');
+    if (!el || typeof QZ_RESUMO === 'undefined') return;
+    var R = QZ_RESUMO, mun = R.municipio, h = '';
+
+    function tabela(titulo, cab, linhas, nota) {
+        var t = '<div class="an-sub">' + titulo + '</div><table class="an-tab"><tr>';
+        cab.forEach(function(c,i){ t += '<th' + (i ? ' style="text-align:right"' : '') + '>' + c + '</th>'; });
+        t += '</tr>';
+        linhas.forEach(function(l){
+            t += '<tr' + (l.destaque ? ' class="destaque"' : '') + '><td>' + l.c[0] + '</td>';
+            for (var i=1;i<l.c.length;i++) t += '<td class="n">' + l.c[i] + '</td>';
+            t += '</tr>';
+        });
+        t += '</table>';
+        if (nota) t += '<p class="an-nota">' + nota + '</p>';
+        return t;
+    }
+
+    h += '<p class="an-nota" style="margin-top:0">Todas as taxas em focos distintos por km² por ano. ' +
+         'O município inteiro marca <b style="color:var(--text);font-style:normal">' + _n(mun.dens,3) +
+         '</b> — é essa a régua das tabelas.</p>';
+
+    h += tabela('Situação do setor censitário (IBGE 2022)',
+        ['Situação','km²','Focos','Taxa'],
+        R.situacao.map(function(r){
+            return {c:[r.sit, _n(r.area_km2,1), _n(r.focos), _n(r.dens,3)],
+                    destaque: r.dens !== null && r.dens > mun.dens*1.5};
+        }),
+        'Em contagem bruta a queimada parece rural: 77% dos focos. Por área, não é — ' +
+        'a franja urbana de baixa densidade queima mais que o dobro da área rural. ' +
+        'A situação vem do setor onde o foco caiu, não do bairro: 52 dos 60 bairros ' +
+        'misturam setores urbanos e rurais, e ler pelo bairro erraria 13% dos focos.');
+
+    h += tabela('Macrozona do Plano Diretor vigente',
+        ['Macrozona','km²','Focos','Taxa'],
+        R.macrozona.filter(function(r){ return r.dens !== null; }).map(function(r){
+            return {c:[r.mz, _n(r.area_km2,1), _n(r.focos), _n(r.dens,3)],
+                    destaque: r.dens > mun.dens};
+        }),
+        'A Macrozona Urbana ocupa 37% do território e concentra metade dos focos.');
+
+    h += tabela('Bacias com maior recorrência',
+        ['Bacia','km²','Focos','Taxa'],
+        R.bacias.slice(0,5).map(function(r){
+            return {c:[r.bacia.replace(/^Bacia d[aoe]s? /,'').replace(/^Bacia /,''),
+                       _n(r.area_km2,1), _n(r.focos), _n(r.dens,3)],
+                    destaque: r.dens > mun.dens*1.5};
+        }),
+        'A bacia do Lavapés sozinha responde por um terço dos focos da série.');
+
+    h += tabela('Bairros com maior recorrência',
+        ['Bairro','Focos','Taxa'],
+        R.bairros.slice(0,8).map(function(r){
+            return {c:[r.bairro, _n(r.focos), _n(r.dens,3)], destaque: r.dens > mun.dens*2};
+        }),
+        'Passe o cursor sobre um bairro no mapa para a ficha completa.');
+
+    // Piso de 300 moradores: abaixo disso a taxa por 10 mil vira ruído — um
+    // bairro de 162 habitantes chegava a 180 focos/10 mil/ano só pelo divisor.
+    var exp = R.bairros.filter(function(r){ return r.por10k !== null && r.moradores_total >= 300; })
+                       .sort(function(a,b){ return b.por10k - a.por10k; });
+    h += tabela('Maior exposição da população',
+        ['Bairro','Moradores','Focos/10 mil/ano'],
+        exp.slice(0,5).map(function(r){
+            return {c:[r.bairro, _n(r.moradores_total), _n(r.por10k,1)], destaque:false};
+        }),
+        'Inverte a leitura: não onde queima mais, mas onde mais gente convive com o fogo. ' +
+        'Só entram os 50 bairros com 300 moradores ou mais — abaixo disso o divisor é pequeno ' +
+        'demais e a taxa deixa de significar.');
+
+    el.innerHTML = h;
+}
+
+// Primeira carga: a camada entra no mapa com todas as detecções, e o modo
+// padrão é focos distintos — sem esta chamada o mapa abriria duplicado e só
+// se corrigiria no primeiro clique de filtro.
+setTimeout(function(){ setYearFilter('all'); qzAnalise(); }, 300);
+
+// ── Detecção x evento ─────────────────────────────────────────────────────
+// A série traz tudo o que 16 satélites captaram, e o mesmo incêndio costuma
+// ser visto por vários deles em passagens diferentes: as 1.537 detecções
+// correspondem a 702 focos distintos, 54% de repetição. O agrupamento foi
+// feito uma vez, fora do mapa (DBSCAN em SIRGAS 2000 / UTM 23S, raio de
+// 1.000 m e janela de 24 h) e gravado em cada registro no campo "evento":
+// contar aqui é só contar identificadores distintos, sem reestimar nada.
+// Mostrar as 1.537 detecções onde houve 702 focos repete no desenho a mesma
+// duplicidade que a superfície já descarta: a chave abaixo escolhe o que a
+// camada de pontos exibe. Em "focos distintos", de cada grupo fica a detecção
+// de maior FRP (ou a primeira, quando o extrato não traz FRP).
+var _qModo = 'eventos';
+function _qDesenhar(feats){
+    if (_qModo !== 'eventos') return feats;
+    var melhor = {};
+    feats.forEach(function(f){
+        var k = f.properties['evento'];
+        if (k === undefined || k === null) { melhor['d'+(f.properties.fid)] = f; return; }
+        var a = melhor[k];
+        if (!a) { melhor[k] = f; return; }
+        var vf = f.properties['FRP'], va = a.properties['FRP'];
+        if (vf != null && (va == null || vf > va)) melhor[k] = f;
+    });
+    return Object.keys(melhor).map(function(k){ return melhor[k]; });
+}
+window.setModoFocos = function(modo, btn){
+    _qModo = modo;
+    document.querySelectorAll('.modo-btn').forEach(function(b){ b.classList.remove('on'); });
+    if (btn) btn.classList.add('on');
+    setYearFilter(currentYear);
+};
+function _qEventos(feats){
+    var vistos = {}, n = 0;
+    feats.forEach(function(f){
+        var k = f.properties && f.properties['evento'];
+        if (k === undefined || k === null) return;
+        if (!vistos[k]) { vistos[k] = 1; n++; }
+    });
+    return n;
+}
+
+// ── INFO PANEL ────────────────────────────────────────────
+// Escala do risco de fogo do INPE: indice de 0 a 1.
+var QZ_RISCO = [{ate:0.15,rot:'Mínimo',cor:'#3b82f6'},{ate:0.40,rot:'Baixo',cor:'#22c55e'},
+                {ate:0.70,rot:'Médio',cor:'#f59e0b'},{ate:0.95,rot:'Alto',cor:'#ef4444'},
+                {ate:1.01,rot:'Crítico',cor:'#b5161a'}];
+// A situação vem gravada como código IBGE, para não repetir o texto longo em
+// 1.537 registros; o nome por extenso fica aqui.
+var QZ_SIT = {1:'Área urbana de alta densidade de edificações',
+              2:'Área urbana de baixa densidade de edificações',
+              3:'Núcleo urbano', 5:'Aglomerado rural — povoado',
+              6:'Aglomerado rural — núcleo rural', 7:'Aglomerado rural — lugarejo',
+              8:'Área rural, exclusive aglomerados', 9:'Massa d\u2019água'};
+function _n(v,d){ return (v===null||v===undefined||v!==v) ? '—'
+    : Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d||0,maximumFractionDigits:d||0}); }
+
+// ── leitura de um bairro ──────────────────────────────────────────────────
+function showInfoBairro(p) {
+    var ic = document.getElementById('info-content');
+    var mun = QZ_RESUMO.municipio;
+    var rel = p.dens / mun.dens;
+    var cor = rel >= 1.5 ? '#b5161a' : rel >= 1 ? '#f04b1e' : rel >= 0.6 ? '#ff8c00' : '#ffc14d';
+    var html = '<div class="info-card"><div class="info-title">' + p.bairro + '</div>' +
+        '<div class="info-cls">Bairro IBGE · ' + p.sit_pred.toLowerCase() +
+        ' (' + _n(p.pct_urb) + '% da área em setor urbano)</div></div>' +
+        '<div style="margin-bottom:9px"><span class="risco-chip" style="background:'+cor+'22;color:'+cor+
+        ';border:1px solid '+cor+'55">' + _n(p.dens,3) + ' foco/km²/ano · ' +
+        (rel>=1 ? _n(rel,1)+'× a média do município' : _n(rel,1)+'× a média') + '</span></div>';
+    var v = p.var_pct;
+    var seta = (v===null||v===undefined||v!==v) ? '—'
+        : (v>0 ? '▲ +' : v<0 ? '▼ ' : '') + _n(v) + '%';
+    html += '<table class="info-tab">' +
+        '<tr><th>Focos distintos</th><td>' + _n(p.focos) + '</td></tr>' +
+        '<tr><th>Área</th><td>' + _n(p.area_km2,1) + ' km²</td></tr>' +
+        '<tr><th>Densidade</th><td>' + _n(p.dens,3) + ' foco/km²/ano</td></tr>' +
+        '<tr><th>Posição no município</th><td>' + p.rank + 'º de 60</td></tr>' +
+        '<tr><th>2015–2019</th><td>' + _n(p.d_1519,3) + ' foco/km²/ano</td></tr>' +
+        '<tr><th>2020–2025</th><td>' + _n(p.d_2025,3) + ' foco/km²/ano</td></tr>' +
+        '<tr><th>Variação</th><td>' + seta + '</td></tr>' +
+        '<tr><th>Moradores</th><td>' + _n(p.moradores_total) + '</td></tr>' +
+        '<tr><th>Exposição</th><td>' + _n(p.por10k,1) + ' focos/10 mil moradores/ano</td></tr>' +
+        '</table>';
+    if (_qTrava) html = '<div class="iz-trava">Leitura travada'
+        + '<button type="button" onclick="qLiberar()">Liberar</button></div>' + html;
+    ic.innerHTML = html;
+}
+
+// ── leitura de uma bacia ──────────────────────────────────────────────────
+function showInfoBacia(p) {
+    var ic = document.getElementById('info-content');
+    var mun = QZ_RESUMO.municipio;
+    var rel = p.dens / mun.dens;
+    var cor = rel >= 1.5 ? '#b5161a' : rel >= 1 ? '#f04b1e' : '#ffc14d';
+    var html = '<div class="info-card"><div class="info-title">' + p.bacia + '</div>' +
+        '<div class="info-cls">Bacia hidrográfica · ' + p.rank + 'ª de 11 em densidade</div></div>' +
+        '<div style="margin-bottom:9px"><span class="risco-chip" style="background:'+cor+'22;color:'+cor+
+        ';border:1px solid '+cor+'55">' + _n(p.dens,3) + ' foco/km²/ano</span></div>' +
+        '<table class="info-tab">' +
+        '<tr><th>Focos distintos</th><td>' + _n(p.focos) + '</td></tr>' +
+        '<tr><th>Área</th><td>' + _n(p.area_km2,1) + ' km²</td></tr>' +
+        '<tr><th>Da série do município</th><td>' + _n(100*p.focos/QZ_RESUMO.municipio.focos,1) + '%</td></tr>' +
+        '<tr><th>Média do município</th><td>' + _n(mun.dens,3) + ' foco/km²/ano</td></tr>' +
+        '</table>';
+    if (_qTrava) html = '<div class="iz-trava">Leitura travada'
+        + '<button type="button" onclick="qLiberar()">Liberar</button></div>' + html;
+    ic.innerHTML = html;
+}
+function showInfoFoco(p) {
+    var ic = document.getElementById('info-content');
+    // O RiscoFogo do INPE e um indice de 0 a 1, com -999 para sem informacao;
+    // o painel vinha exibindo "Risco 1", que nao diz nada. Agora traduz pela
+    // escala do proprio INPE.
+    var rf = p['RiscoFogo'];
+    var risco = '', rCor = '#ff6b00';
+    if (typeof rf === 'number' && rf >= 0) {
+        var f = QZ_RISCO.find(function(x){ return rf <= x.ate; }) || QZ_RISCO[QZ_RISCO.length-1];
+        risco = f.rot; rCor = f.cor;
+    }
+    var html = '<div class="info-card"><div class="info-title">Foco de queimada</div>' +
+        '<div class="info-cls">INPE' + (p['DataHora'] ? ' · ' + String(p['DataHora']).split(' ')[0] : '') + '</div></div>';
+    if (risco) html += '<div style="margin-bottom:9px"><span class="risco-chip" style="background:'+rCor+'22;color:'+rCor+
+        ';border:1px solid '+rCor+'55">Risco de fogo ' + risco.toLowerCase() +
+        ' · ' + _n(rf,2) + '</span></div>';
+    var campos = [
+        {k:'Data/Hora (Brasília)',v:p['DataHora']},{k:'Satélite',v:p['Satelite']},
+        {k:'Bairro',v:p['bairro']},{k:'Bacia',v:p['bacia']},
+        {k:'Macrozona',v:p['macrozona']},
+        {k:'Situação (IBGE)',v:QZ_SIT[p['cd_sit']]},
+        {k:'Bioma',v:p['Bioma']},
+        {k:'Dias sem chuva',v:p['DiaSemChuv']},{k:'Precipitação',v:p['Precipitac']},
+        {k:'FRP',v:p['FRP']},{k:'Uso do Solo',v:p['TIPO']||p['SAMPLE_1']},
+    ];
+    if (p['ev_det'] > 1) campos.push({k:'Detecções do mesmo foco',v:p['ev_det']});
+    var linhas = '';
+    campos.forEach(function(c){
+        if(c.v==null||c.v===''||c.v==='null') return;
+        linhas += '<tr><th>'+c.k+'</th><td>'+String(c.v)+'</td></tr>';
+    });
+    if (linhas) html += '<table class="info-tab">' + linhas + '</table>';
+    if (_qTrava) html = '<div class="iz-trava">Leitura travada'
+        + '<button type="button" onclick="qLiberar()">Liberar</button></div>' + html;
+    ic.innerHTML = html;
+}
+function clearInfoPanel() {
+    if (_qTrava) return;
+    document.getElementById('info-content').innerHTML = '<div class="placeholder"><span class="ph-icon">🔥</span><p>Passe o cursor sobre um foco ou sobre a superfície de recorrência para ver os dados. Clique para travar a leitura.</p></div>';
+}
+// ── leitura no painel: hover escreve, clique trava ────────────────────────
+// Padrão comum aos demais mapas; o popup sobre o mapa foi retirado.
+var _qTrava = false;
+window.qLiberar = function(){ _qTrava = false; clearInfoPanel(); };
+function qLigar(gl, montar) {
+    if (!gl || !gl.eachLayer) return;
+    gl.eachLayer(function(l) {
+        if (!l.feature || l._qOn) return; l._qOn = true;
+        l.on('mouseover', function(){ if(!_qTrava) montar(l.feature.properties); });
+        l.on('mouseout',  function(){ clearInfoPanel(); });
+        l.on('click', function(e){ _qTrava = false; montar(l.feature.properties);
+            _qTrava = true; montar(l.feature.properties);
+            if (L.DomEvent) L.DomEvent.stopPropagation(e); });
+    });
+}
+// A superfície também é lida no painel, mas só quando o cursor não está sobre
+// um foco: o ponto é a informação mais específica e tem precedência.
+function showInfoCalor(p) {
+    var ic = document.getElementById('info-content');
+    var cor = {1:'#ffe79a',2:'#ffc14d',3:'#ff8c00',4:'#f04b1e',5:'#b5161a'}[p.classe];
+    var html = '<div class="info-card"><div class="info-title">Recorrência ' +
+        String(p.rotulo).toLowerCase() + '</div>' +
+        '<div class="info-cls">Superfície de densidade · 2015–2025</div></div>' +
+        '<div style="margin-bottom:9px"><span class="risco-chip" style="background:'+cor+'22;color:'+cor+';border:1px solid '+cor+'55">'+p.leitura+'</span></div>';
+    var faixa = p.vmax ? (p.vmin.toFixed(2)+' a '+p.vmax.toFixed(2)) : ('acima de '+p.vmin.toFixed(2));
+    html += '<table class="info-tab">' +
+        '<tr><th>Classe</th><td>'+p.rotulo+'</td></tr>' +
+        '<tr><th>Densidade</th><td>'+faixa+' focos/km²/ano</td></tr>' +
+        '<tr><th>Área da classe</th><td>'+String(p.area_km2).replace('.',',')+' km²</td></tr>' +
+        '</table>';
+    if (_qTrava) html = '<div class="iz-trava">Leitura travada'
+        + '<button type="button" onclick="qLiberar()">Liberar</button></div>' + html;
+    ic.innerHTML = html;
+}
+// Ordem de precedencia da leitura: a camada ligada por ultimo e a que fica
+// por cima nos panes, entao o cursor sempre entrega a feicao mais especifica.
+qLigar(layer_CALOR_RECORRENCIA_6, showInfoCalor);
+qLigar(layer_BACIAS_HIDROGRAFICAS_4, showInfoBacia);
+qLigar(layer_BAIRROS_IBGE_7, showInfoBairro);
+qLigar(layer_Queimadas_UsodoSolo_5, showInfoFoco);
+map.on('click', function(){ _qTrava = false; clearInfoPanel(); });
+
+// ── EXPORTAÇÃO ────────────────────────────────────────────
+function openExportModal(){document.getElementById('export-modal').style.display='flex';}
+function closeExportModal(){document.getElementById('export-modal').style.display='none';}
+function doExport(fmt){
+    var st=document.getElementById('export-status'); st.textContent='Capturando mapa…';
+    leafletImage(map,function(err,canvas){
+        if(err){st.textContent='Erro ao capturar.';return;}
+        var W=canvas.width,H=canvas.height;
+        var out=document.createElement('canvas'); out.width=W; out.height=H;
+        var ctx=out.getContext('2d'); ctx.drawImage(canvas,0,0);
+        ctx.fillStyle='rgba(1,117,188,0.96)'; rr(ctx,12,12,320,44,8); ctx.fill();
+        ctx.fillStyle='#FFEF00'; ctx.fillRect(12,55,320,3);
+        ctx.fillStyle='#fff'; ctx.font='bold 13px Arial'; ctx.textAlign='left';
+        ctx.fillText('WebGIS — Série Histórica de Queimadas',22,31);
+        ctx.fillStyle='#FFEF00'; ctx.font='10px Arial';
+        var anoLabel = currentYear==='all'?'2015–2025':currentYear;
+        ctx.fillText('INPE/BDQueimadas · Bragança Paulista · '+anoLabel,22,46);
+        north(ctx,W-38,56,20);
+        var fname='mapa_queimadas'+(currentYear==='all'?'':'_'+currentYear)+'.'+(fmt==='pdf'?'pdf':'jpg');
+        if(fmt==='jpeg'){
+            st.textContent='Gerando JPEG…';
+            out.toBlob(function(b){dl(URL.createObjectURL(b),fname);st.textContent='✓ Download iniciado!';setTimeout(closeExportModal,1500);},'image/jpeg',0.93);
+        } else {
+            st.textContent='Gerando PDF…';
+            var img=out.toDataURL('image/jpeg',0.93),ori=W>H?'landscape':'portrait',mmW=W*0.2646,mmH=H*0.2646;
+            var pdf=new jspdf.jsPDF({orientation:ori,unit:'mm',format:[mmW,mmH]});
+            pdf.addImage(img,'JPEG',0,0,mmW,mmH); pdf.save(fname);
+            st.textContent='✓ Download iniciado!'; setTimeout(closeExportModal,1500);
+        }
+    });
+}
+function dl(href,name){var a=document.createElement('a');a.href=href;a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();}
+function north(ctx,cx,cy,s){ctx.save();ctx.fillStyle='rgba(1,48,90,0.88)';ctx.beginPath();ctx.arc(cx,cy,s+6,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(cx,cy-s);ctx.lineTo(cx+s*.35,cy+s*.5);ctx.lineTo(cx,cy+s*.15);ctx.closePath();ctx.fill();ctx.fillStyle='#a8cce8';ctx.beginPath();ctx.moveTo(cx,cy-s);ctx.lineTo(cx-s*.35,cy+s*.5);ctx.lineTo(cx,cy+s*.15);ctx.closePath();ctx.fill();ctx.fillStyle='#FFEF00';ctx.font='bold '+Math.round(s*.65)+'px Arial';ctx.textAlign='center';ctx.fillText('N',cx,cy-s-4);ctx.restore();}
+
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://unpkg.com/leaflet-image@0.4.0/leaflet-image.js"></script>
+
+<!-- METODO_CALOR ──────────────────────────────────────────────
+Superficie de recorrencia de focos — como foi calculada
+(camada: data/CALOR_RECORRENCIA_6.js)
+
+1. Entrada: 1.537 deteccoes do INPE/BDQueimadas, 2015–2025, 16 satelites,
+   todas dentro do limite municipal.
+
+2. Remocao de duplicidade. O mesmo incendio e visto por varios satelites em
+   passagens diferentes. As deteccoes foram agrupadas por DBSCAN em SIRGAS
+   2000 / UTM 23S (EPSG:31983), com raio de 1.000 m e janela de 24 h (o tempo
+   entra na distancia pela escala 1.000 m / 24 h). Resultado: 702 focos
+   distintos, 54% de reducao. O maior grupo reune 46 deteccoes de 9 satelites
+   no incendio de 20 e 21 de agosto de 2024.
+   O raio foi escolhido medindo: a distancia mediana ao vizinho do mesmo dia
+   e de 322 m e 83% dos vizinhos estao a menos de 1 km; de 1 km para 2 km a
+   contagem de focos cai so 8%, enquanto de 375 m para 1 km cai 28%. 1 km e
+   tambem o pixel MODIS, o mais grosseiro entre os sensores da serie.
+   Verificado que nao ha encadeamento temporal: a duracao maxima de um grupo
+   e de 1,2 dia.
+
+3. Densidade. Nucleo QUARTICO (biweight, o mesmo do mapa de calor do QGIS)
+   com raio de 1.000 m, sobre malha de 100 m, normalizado para focos/km2/ano
+   (11 anos-calendario; ver a ressalva do divisor em ANALISE_TERRITORIO).
+   A primeira versao desta camada usava nucleo gaussiano com banda de 1.500 m
+   e foi substituida: a gaussiana nao tem suporte compacto — deposita
+   densidade a qualquer distancia — e por isso pintava 25,6 km2 a mais de
+   1 km de qualquer foco, chegando a 1.659 m, inclusive preenchendo vazios
+   entre focos vizinhos. O quartico vale exatamente zero fora do raio: no
+   recorte atual nada e pintado a mais de 789 m de um foco real, e 0,0 km2
+   ficam alem de 1 km.
+
+4. Classes por intervalo de retorno (1/densidade), em valores redondos:
+     >= 0,500 focos/km2/ano  Critica     1 a cada 2 anos ou menos   10,6 km2
+     0,333 a 0,500           Muito alta  1 a cada 2 a 3 anos        26,9 km2
+     0,200 a 0,333           Alta        1 a cada 3 a 5 anos        62,9 km2
+     0,100 a 0,200           Moderada    1 a cada 5 a 10 anos      119,0 km2
+     0,050 a 0,100           Baixa       1 a cada 10 a 20 anos     103,3 km2
+   Abaixo de 0,050 nada e desenhado: 1 foco a cada 20 anos por km2 esta alem
+   do que uma decada de serie sustenta. Sao 190 km2 (37% do municipio) em
+   branco, e nenhum dos 702 focos cai nessa faixa.
+
+5. Validacao. Contando os focos reais dentro de cada classe (ponto-em-poligono
+   independente, sobre o arquivo publicado), a densidade observada por classe
+   e 0,043 / 0,134 / 0,299 / 0,534 / 0,961 focos/km2/ano. Tres classes caem
+   dentro do proprio intervalo; a mais baixa fica 14% abaixo e a quarta 7%
+   acima, efeito esperado da suavizacao na borda das manchas. Um unico foco
+   (0,1%) cai fora de qualquer classe, na borda de um poligono.
+   A mesma auditoria mede o vertice da camada mais distante de um foco:
+   789 m, contra os 1.659 m da versao gaussiana.
+
+6. Saida. Isolinhas vetorizadas, recortadas pelo limite municipal e
+   simplificadas a ~15 m. 185 KB, contra 848 KB do arquivo de pontos que
+   alimentava o mapa de calor anterior.
+
+Por que nao e mais um mapa de calor de tela: o leaflet-heat desenhava num
+raio em pixels, entao as manchas mudavam de tamanho e de forma a cada zoom e
+nenhuma leitura era mensuravel. Esta camada e geometria em metros.
+──────────────────────────────────────────────────────── -->
+
+<!-- METODO_ANALISE ──────────────────────────────────────────
+Analise do territorio — como as contas foram feitas
+
+Unidade de analise: os 702 focos distintos (ver METODO_CALOR), nao as 1.537
+deteccoes. Toda taxa e focos/km2/ano sobre os 11 anos-calendario que a
+serie toca, de 2015 a 2025. O municipio inteiro marca 0,125 — e a regua de
+comparacao de todas as tabelas.
+
+   O DIVISOR E CONSERVADOR, E ISSO PRECISA ESTAR DITO. A serie vai de
+   27/05/2015 a 27/04/2025: o primeiro ano entra com sete meses e o ultimo
+   com quatro, e nenhum dos dois e ano cheio. Contar onze anos inteiros
+   infla o divisor e rebaixa toda taxa em cerca de 8%. Sobre as dez
+   temporadas completas, de 2015 a 2024, o municipio marca 0,136 em vez de
+   0,125, e o relatorio tecnico usa essa base.
+
+   A escolha aqui foi NAO recalcular a camada so por isso. As comparacoes
+   deste painel — bairro contra bairro, situacao contra situacao, macrozona
+   contra macrozona — nao mudam, porque o divisor e o mesmo para todas. O
+   que muda e a leitura absoluta de intervalo de retorno: onde a legenda diz
+   "1 a cada 20 anos", sobre as temporadas completas sao cerca de 18.
+
+1. Camadas herdadas
+   - Bairros: divisao do IBGE, Censo 2022 (60 bairros), a mesma usada nos
+     mapas de renda, IPVS, densidade, seguranca e habitacao.
+   - Perimetro municipal: 512,5 km2, conferido contra a area do IBGE.
+   - Bacias hidrograficas: PMBP, 11 bacias, ja presentes neste mapa; passaram
+     a carregar focos, area e densidade proprios.
+
+2. Situacao urbana ou rural — pelo SETOR, nao pelo bairro
+   Cada foco recebe a situacao do setor censitario em que caiu (campo
+   SITUACAO/CD_SIT da malha do IBGE 2022). A malha de setores NAO entra como
+   camada do mapa: serve so de atribuicao.
+   O motivo e medido: 52 dos 60 bairros (87%) contem setores urbanos e rurais
+   ao mesmo tempo. Classificar o foco pelo bairro predominante erraria 92 dos
+   702 focos (13%) e subestimaria o fogo urbano em 29% — 110 focos no lugar
+   dos 154 reais.
+   O resultado so aparece nessa resolucao: em contagem bruta a queimada parece
+   rural (77,5% dos focos), mas por area nao e. A area urbana de baixa
+   densidade de edificacoes (CD_SIT 2) marca 0,280 focos/km2/ano, mais que o dobro
+   da area rural (0,122) e o dobro da area urbana de alta densidade (0,139).
+
+3. Macrozona do Plano Diretor vigente
+   Cruzamento com a camada MACROZONEAMENTO do mapa de legislacao. A Macrozona
+   Urbana ocupa 37% do territorio (190,8 km2) e concentra metade dos focos:
+   0,168 focos/km2/ano contra 0,097 da Macrozona Rural. Seis focos caem fora
+   das duas, em vazios da malha, e aparecem como "Fora".
+
+4. Tendencia — e por que a serie nao decide
+   Comparadas as duas metades da serie e contados todos os satelites, os
+   focos sobem de 281 para 415, razao de 1,48. O painel NAO apresenta isso
+   como tendencia, e o motivo e a constelacao.
+
+   Dezesseis satelites alimentam a base, e ela cresceu DENTRO da serie: o
+   VIIRS, de 375 m de resolucao contra 1 km do MODIS, ganhou satelites ao
+   longo do periodo. Comparar contagem bruta de duas epocas mede, em parte,
+   quantos satelites estavam no ar em cada uma. O proprio INPE resolve isso
+   designando um satelite de referencia, o AQUA_M-T, cujos dados servem para
+   compor serie temporal comparavel ao longo dos anos.
+
+   A razao entre as metades foi entao recalculada sob cinco recortes, cada um
+   com intervalo de confianca de 95% pelo metodo exato de Clopper-Pearson
+   (condicionando na soma das duas contagens, a do segundo periodo e
+   binomial, e o intervalo sobre essa proporcao vira intervalo da razao):
+
+     todos os satelites        281 -> 415   1,48   [1,27; 1,72]   nao inclui 1
+     AQUA_M-T, referencia       39 ->  54   1,38   [0,90; 2,15]   inclui 1
+     MODIS (AQUA e TERRA)       61 ->  69   1,13   [0,79; 1,62]   inclui 1
+     NPP                       207 -> 206   1,00   [0,82; 1,21]   inclui 1
+     NPP e MODIS               237 -> 238   1,00   [0,84; 1,21]   inclui 1
+
+   Os quatro recortes que fixam o sensor incluem a ausencia de mudanca no
+   intervalo. A serie NAO autoriza afirmar que o fogo aumentou, nem que
+   diminuiu. Medir tendencia exige serie mais longa, ou a adocao do satelite
+   de referencia como base fixa a partir de agora.
+
+   O RANKING POR BAIRRO FOI RETIRADO do painel. Ele ordenava bairros por
+   variacao entre as metades, com piso de 10 focos, e chegava a +644% em
+   Araras: dez focos partidos em dois periodos nao sustentam porcentagem
+   nenhuma. Com o sensor fixo, a contagem por bairro fica em uma casa
+   decimal, e o piso que resolveria o problema deixaria a tabela vazia.
+
+5. Exposicao da populacao
+   Focos por 10 mil moradores por ano, pelo Censo 2022. Entram apenas os 50
+   bairros com 300 moradores ou mais: abaixo disso o divisor e pequeno demais
+   — um bairro de 162 habitantes chegava a 180 focos/10 mil/ano.
+
+6. Sazonalidade
+   Mes extraido da data de cada deteccao. Das dez temporadas completas,
+   533 dos 696 focos (77%) estao entre junho e setembro, com pico em julho
+   (165) e agosto (166). Os 6 focos de 2025 ficam de fora dessa conta: o
+   extrato termina em abril e nao alcanca a temporada. O filtro de mes
+   atravessa a serie: "agosto" com "todos os anos" mostra os dez agostos
+   da serie, de 2015 a 2024 — o extrato termina em 27/04/2025.
+
+7. O que NAO foi feito, e por que
+   - A superficie de recorrencia e os quadros de analise descrevem a serie
+     inteira e nao acompanham os filtros de ano e mes.
+   - A classificacao por uso do solo saiu da simbologia: o ponto tem cor unica
+     e so o tamanho codifica o FRP. O campo TIPO vem de um recorte do MapBiomas
+     restrito a areas do CAR, feito para outro estudo — comparar o que queima
+     fora de qualquer cadastro, para averiguar parcelamento e limpeza de
+     terreno irregulares. Nao e objeto deste mapa, entao nao colore nem entra
+     na legenda; permanece apenas como atributo na ficha do foco.
+   - Proximidade de curso d'agua foi testada e nao virou camada, mas a
+     conclusao anterior estava errada e fica aqui corrigida.
+
+     O numero publicado antes era 0,067 focos/km2/ano na faixa de 30 m,
+     "metade da media municipal", com a leitura de que as APPs nao
+     concentram queimadas. Esse 0,067 saiu de um denominador que incluia a
+     PROPRIA LAMINA D'AGUA: 9,74 km2 de agua mais 5,25 km2 de faixa, 11
+     focos sobre 14,99 km2. Agua aberta nao queima, e no divisor ela
+     rebaixa a densidade pela metade de forma mecanica.
+
+     Medida so na faixa marginal, que e o que a APP e: 5,25 km2, 1,0% do
+     municipio, 6 focos, 0,104 focos/km2/ano contra 0,125 do municipio —
+     razao de 0,83. O intervalo de confianca de 95% dessa razao vai de
+     0,31 a 1,81 e inclui 1. Com 6 focos o teste NAO detecta concentracao
+     na faixa marginal e tampouco a descarta.
+
+     Vale so para a agua MAPEADA EM POLIGONO. A camada de hidrografia em
+     linha publicada neste mapa (data/hidrografia_linha_correo_2.js) esta
+     vazia: o acervo nao tem a rede de drenagem em eixo, que e onde estao
+     os cursos de pequeno porte. Sem ela a pergunta fica sem resposta, e o
+     relatorio tecnico pede o levantamento.
+──────────────────────────────────────────────────────── -->
+
+<script>
+/* ─── NOTAS PD ─── sem prosa explicativa nos paineis ─────────────────
+   As notas de leitura ("O que este mapa mede", "Como a densidade e
+   calculada", "Nota metodologica") e as legendas de prosa presas a um
+   item saem dos mapas. Lugar delas e o relatorio; se um dia houver
+   cartao de abertura, voltam por la. O texto continua nos arquivos -
+   nada foi apagado do codigo, como no botao Exportar.
+
+   Por que em tempo de execucao, e nao cortando o HTML: quinze dos
+   dezesseis blocos NAO sao HTML estatico. Sao montados dentro de
+   strings de JS, concatenadas (' + ' + '), e a legenda se reconstroi a
+   cada troca de indicador, de escala ou de tema. Cortar a string
+   quebra o mapa - foi o que derrubou o censo quando se removeu a
+   medicao. Entao nao se mexe na fabrica: mexe-se no que ela produz, e
+   de novo a cada vez que ela produz.
+
+   E ESCONDE, NAO REMOVE. Tirar o elemento do DOM quebrou onze mapas:
+   o codigo deles escreve de volta nesses elementos ao trocar de
+   indicador - algo como q('.hint').textContent = ... - e com o
+   elemento fora o seletor devolve null. Mesmo defeito que derrubou o
+   censo quando se removeu o #addr-suggestions. Escondido, o codigo
+   continua escrevendo num elemento que existe; so ninguem o ve.
+
+   FICA de proposito, e nao e esquecimento:
+     .sel-vazio / .info-vazio  o estado vazio da caixa de informacao.
+                               Sem ele a caixa fica em branco, sem
+                               dizer que e para passar o cursor.
+     a definicao do simbolo    "tamanho proporcional ao FRP" e legenda:
+                               sem ela nao se decifra o circulo.
+*/
+(function () {
+  var CLASSES = ['note', 'hint', 'an-nota', 'stat-nota', 'frp-warning',
+                 'callout', 'info-nota'];
+  var TITULOS = /^(o que (este mapa|o ipvs)|como a densidade|sobre (o dado|os percentuais)|nota metodol|este dado nao e salario|este dado não é salário|barretos nao aparece|barretos não aparece|recorte$)/i;
+  var GUARDA = /(sel-vazio|info-vazio)/;
+
+  function texto(e) {
+    return (e.textContent || '').trim().replace(/\s+/g, ' ');
+  }
+
+  /* Sem trava de "ja tratei": o queimadas REEXIBE a nota quando se liga
+     a camada de recorrencia, com style.display proprio. Com trava, ela
+     voltava e ficava. Entao reaplica-se sempre que estiver visivel -
+     custa nada, e e o unico jeito de ganhar de um codigo que insiste. */
+  function esconde(e) {
+    if (e.style.display === 'none') return 0;
+    e.setAttribute('data-nota-pd', '1');
+    e.style.display = 'none';
+    return 1;
+  }
+
+  function limpa(raiz) {
+    if (!raiz) return 0;
+    var n = 0;
+    CLASSES.forEach(function (c) {
+      var l = raiz.querySelectorAll('.' + c);
+      for (var i = 0; i < l.length; i++) {
+        if (GUARDA.test(String(l[i].className))) continue;
+        n += esconde(l[i]);
+      }
+    });
+    /* os blocos de fecho nao tem classe: sao <div> com estilo embutido
+       cujo primeiro filho e o titulo em <b>. Identifica-se pelo titulo. */
+    var cand = raiz.querySelectorAll('div, section, p');
+    for (var j = 0; j < cand.length; j++) {
+      var e = cand[j], h = e.firstElementChild;
+      if (!h || (h.tagName !== 'B' && h.tagName !== 'STRONG')) continue;
+      if (!TITULOS.test(texto(h))) continue;
+      if (GUARDA.test(String(e.className))) continue;
+      n += esconde(e);
+    }
+    return n;
+  }
+
+  function roda() {
+    ['rb', 'sb'].forEach(function (id) { limpa(document.getElementById(id)); });
+  }
+
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', roda);
+  else roda();
+  setTimeout(roda, 400);
+  setTimeout(roda, 1400);
+
+  /* a legenda se reconstroi a cada troca de controle E a cada hover:
+     observar e reaplicar. O observador fica desligado durante a
+     propria limpeza, senao ele se ve esconder e entra em laco.
+
+     O "sujo" existe porque a primeira versao PERDIA o que chegava
+     nessa janela. Com o cursor correndo sobre os poligonos a legenda
+     se refaz varias vezes por segundo, e as reconstrucoes que caiam
+     enquanto o observador estava desligado nunca eram processadas: a
+     nota reaparecia e ficava. Agora a janela e anotada e reprocessada
+     logo em seguida. */
+  var ligado = true, sujo = false;
+  var obs = new MutationObserver(function () {
+    if (!ligado) { sujo = true; return; }
+    ligado = false;
+    roda();
+    setTimeout(function () {
+      ligado = true;
+      if (sujo) { sujo = false; roda(); }
+    }, 0);
+  });
+  ['rb', 'sb'].forEach(function (id) {
+    var e = document.getElementById(id);
+    if (e) obs.observe(e, { childList: true, subtree: true,
+                            attributes: true,
+                            attributeFilter: ['style', 'class'] });
+  });
+})();
+</script>
+
+<script>
+/* ─── PAINEL PD ─── tres padroes do painel ───────────────────────────
+   a) o cabecalho do painel de legenda e sempre "Legenda e informacoes";
+   b) lista suspensa no painel de controles vira grupo de botoes;
+   c) o aviso de leitura travada nao aparece.
+
+   Em tempo de execucao, pela mesma razao do NOTAS PD: nove mapas
+   ESCREVEM no titulo da legenda em JS (o renda poe o nome da variavel
+   la, o infrabasica poe o indicador), e o subtema do mapa01 so e
+   preenchido depois que o dado carrega. Corrigir o HTML nao adianta:
+   o codigo sobrescreve logo em seguida.
+*/
+(function () {
+  var TITULO = 'Legenda e informações';
+  var TRAVA = /legenda travada|leitura travada|travado\.\s*clique no mapa/i;
+
+  /* ── a) titulo do painel de legenda ───────────────────────────── */
+  function titulo() {
+    var rb = document.getElementById('rb');
+    if (!rb) return;
+    var h = rb.querySelector('#rb-t') ||
+            rb.querySelector('.rb-head, .pane-h, .pd-ph, .sb-head');
+    if (h && h.textContent.trim() !== TITULO) h.textContent = TITULO;
+  }
+
+  /* ── b) lista suspensa -> botoes ──────────────────────────────────
+     O <select> FICA no DOM, escondido. O codigo dos mapas le
+     this.value, repovoa as <option> e as vezes troca o selecionado
+     sozinho; tirar o elemento quebraria tudo isso. Os botoes so
+     empurram o valor e disparam o change - o inline onchange do
+     proprio mapa continua respondendo. */
+  function botoes(sel) {
+    var cx = sel._pdBox;
+    if (!cx) {
+      cx = document.createElement('div');
+      cx.className = 'var-btns pd-sel-btns';
+      sel.parentNode.insertBefore(cx, sel.nextSibling);
+      sel.style.display = 'none';
+      sel._pdBox = cx;
+      sel.addEventListener('change', function () { marca(sel); });
+    }
+    var ops = [].slice.call(sel.options);
+    var assin = ops.map(function (o) { return o.value + '\u0001' + o.text; }).join('\u0002');
+    if (cx._assin === assin) { marca(sel); return; }
+    cx._assin = assin;
+    cx.innerHTML = '';
+    ops.forEach(function (o) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'var-b';
+      b.textContent = o.text;
+      b.setAttribute('data-v', o.value);
+      b.onclick = function () {
+        sel.value = o.value;
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+        marca(sel);
+      };
+      cx.appendChild(b);
+    });
+    marca(sel);
+  }
+
+  function marca(sel) {
+    var cx = sel._pdBox;
+    if (!cx) return;
+    [].forEach.call(cx.children, function (b) {
+      if (b.getAttribute('data-v') === sel.value) b.classList.add('on');
+      else b.classList.remove('on');
+    });
+  }
+
+  function listas() {
+    ['sb', 'rb'].forEach(function (id) {
+      var p = document.getElementById(id);
+      if (!p) return;
+      [].forEach.call(p.querySelectorAll('select'), function (s) {
+        if (s.options.length) botoes(s);
+      });
+    });
+  }
+
+  /* ── c) aviso de leitura travada ──────────────────────────────── */
+  function trava() {
+    [].forEach.call(document.querySelectorAll('.iz-trava'), function (e) {
+      if (e.style.display !== 'none') e.style.display = 'none';
+    });
+    ['rb', 'sb'].forEach(function (id) {
+      var p = document.getElementById(id);
+      if (!p) return;
+      [].forEach.call(p.querySelectorAll('div, p, span'), function (e) {
+        if (e.children.length) return;
+        if (!TRAVA.test(e.textContent || '')) return;
+        if (e.style.display !== 'none') e.style.display = 'none';
+      });
+    });
+  }
+
+  /* ── d) a linha de opacidade alinha com a linha de camada ───────
+     Nao da para resolver por classe: o recuo mora na secao em cinco
+     mapas e na propria linha em sete, e o mesmo nome de classe
+     aparece nos dois casos. Entao copia-se o recuo da irma. */
+  function opacidade() {
+    var p = document.getElementById('sb');
+    if (!p) return;
+    [].forEach.call(p.querySelectorAll('.opr, .opacity-row'), function (o) {
+      var sec = (o.closest &&
+                 o.closest('.panel-section, .sec, .sb-section')) || o.parentNode;
+      var ltr = sec && sec.querySelector ? sec.querySelector('.ltr') : null;
+      if (!ltr) return;
+      var e = getComputedStyle(ltr);
+      if (o.style.paddingLeft !== e.paddingLeft) {
+        o.style.paddingLeft = e.paddingLeft;
+        o.style.paddingRight = e.paddingRight;
+      }
+    });
+  }
+
+  function roda() { titulo(); listas(); trava(); opacidade(); }
+
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', roda);
+  else roda();
+  setTimeout(roda, 400);
+  setTimeout(roda, 1400);
+
+  /* mesmo cuidado do NOTAS PD: o que mutar enquanto o observador
+     estiver desligado fica anotado e e reprocessado. */
+  var ligado = true, sujo = false;
+  var obs = new MutationObserver(function () {
+    if (!ligado) { sujo = true; return; }
+    ligado = false;
+    roda();
+    setTimeout(function () {
+      ligado = true;
+      if (sujo) { sujo = false; roda(); }
+    }, 0);
+  });
+  ['rb', 'sb'].forEach(function (id) {
+    var e = document.getElementById(id);
+    if (e) obs.observe(e, { childList: true, subtree: true,
+                            characterData: true,
+                            attributes: true, attributeFilter: ['style'] });
+  });
+})();
+</script>
+
+<script>
+/* ─── ESCALA PD (2/2) ─── barra de escala e rodape de zoom/coordenadas
+   Monta o que faltar. Os quatro mapas que ja tinham passam batido: as
+   guardas abaixo so criam o que nao existe, e o CSS do bloco PADRAO PD
+   deixa os dezessete com a mesma aparencia. */
+(function () {
+  function achaMapa() {
+    if (typeof map !== 'undefined' && map && map.getZoom) return map;
+    var l = window.__pdMapas || [];
+    for (var i = l.length - 1; i >= 0; i--) {
+      if (l[i] && typeof l[i].getZoom === 'function') return l[i];
+    }
+    return null;
+  }
+  function monta() {
+    var mp = achaMapa();
+    if (!mp) return false;
+    var cont = mp.getContainer ? mp.getContainer() : null;
+    if (!cont) return false;
+
+    /* rodape: Lat/Lng a esquerda, Zoom a direita */
+    var bar = document.getElementById('bottom-bar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'bottom-bar';
+      bar.innerHTML = '<span id="coords-display">&#8212;</span>'
+                    + '<span id="zoom-display">Zoom: &#8212;</span>';
+      /* dentro do #map-wrap, como no censo2022: e o que garante que ele
+         ocupe so a faixa do mapa, sem painel por cima */
+      (document.getElementById('map-wrap') || cont).appendChild(bar);
+    }
+
+    /* Barra de escala, metrica. Nao basta checar se existe: varios mapas
+       ja tinham uma, mas dentro do canto escondido - existia e nao
+       aparecia. Entao: cria se faltar e, exista ou nao, reposiciona. */
+    var jaTem = cont.querySelector('.leaflet-control-scale');
+    if (window.L && L.control && L.control.scale && !jaTem) {
+      try {
+        var ctl = L.control.scale({ position: 'bottomleft', imperial: false });
+        ctl.addTo(mp);
+        /* Varios mapas escondem o canto inferior esquerdo do Leaflet
+           (.leaflet-bottom.leaflet-left com display:none) para suprimir
+           os controles padrao. A regua ia para la: existia, com o texto
+           certo, e nao aparecia. Entao ela sai do canto e passa a ser
+           filha do proprio contenedor do mapa, posicionada pelo CSS do
+           bloco PADRAO PD. */
+      } catch (e) { }
+    }
+    /* tira a regua do canto escondido e prende no contenedor do mapa */
+    var esc = cont.querySelector('.leaflet-control-scale');
+    if (esc && !esc.classList.contains('pd-escala')) {
+      esc.classList.add('pd-escala');
+      cont.appendChild(esc);
+    }
+    /* A regua nasce VAZIA se o contenedor ainda nao tem tamanho: o Leaflet
+       so a recalcula quando o mapa se move. Um 'move' de mentira resolve -
+       ele nao muda a vista, so avisa os ouvintes. */
+    [200, 800, 2000].forEach(function (ms) {
+      setTimeout(function () { try { mp.fire('move'); } catch (e) { } }, ms);
+    });
+
+    /* Recolher um painel muda a largura do #map-wrap. O Leaflet precisa
+       ser avisado, senao o mapa fica com o tamanho antigo e os tiles
+       param na metade. */
+    function reajusta() { try { mp.invalidateSize(false); } catch (e) { } }
+    window.addEventListener('resize', reajusta);
+    ['#sb', '#rb', '#sidebar', '#pd-sidebar'].forEach(function (sel) {
+      var el = document.querySelector(sel);
+      if (el) el.addEventListener('transitionend', reajusta);
+    });
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest) return;
+      if (!e.target.closest('#pd-panel, #pd-legenda, #sidebar-toggle')) return;
+      var n = 0;
+      var t = setInterval(function () { reajusta(); if (++n > 24) clearInterval(t); }, 25);
+    }, true);
+
+    function escreveZoom() {
+      var e = document.getElementById('zoom-display');
+      if (e) e.textContent = 'Zoom: ' + mp.getZoom();
+    }
+    mp.on('zoomend', escreveZoom);
+    escreveZoom();
+
+    mp.on('mousemove', function (ev) {
+      var d = document.getElementById('coords-display');
+      if (d && ev.latlng) {
+        d.textContent = 'Lat: ' + ev.latlng.lat.toFixed(5)
+                      + '   Lng: ' + ev.latlng.lng.toFixed(5);
+      }
+    });
+    mp.on('mouseout', function () {
+      var d = document.getElementById('coords-display');
+      if (d) d.textContent = '\u2014';
+    });
+    return true;
+  }
+  /* o mapa pode ser criado depois deste script; tenta ate aparecer */
+  if (!monta()) {
+    var n = 0;
+    var t = setInterval(function () {
+      if (monta() || ++n > 60) clearInterval(t);
+    }, 100);
+  }
+})();
+</script>
+</body>
+</html>

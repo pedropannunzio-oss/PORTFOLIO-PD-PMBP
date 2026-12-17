@@ -1,0 +1,4 @@
+// Hospitais com pronto-socorro, inseridos pela Divisão fora das bases
+// consultadas (o recorte do CNES e o cadastro da Secretaria de Saúde não
+// trazem hospital). Gerado de hospitais_complementares, GeoPackage 19.
+var json_HOSPITAIS_9 = {"type": "FeatureCollection", "features": [{"type": "Feature", "properties": {"unidade": "Santa Casa de Misericórdia de Bragança Paulista", "tipo": "Hospital", "fonte": "Inserido pela Divisão", "endereco": "Rua Coronel Assis Gonçalves, 700, Centro", "localizacao": "Polígono do tombamento do edifício"}, "geometry": {"type": "Point", "coordinates": [-46.542947, -22.951461]}}, {"type": "Feature", "properties": {"unidade": "Hospital Universitário São Francisco (HUSF)", "tipo": "Hospital", "fonte": "Inserido pela Divisão", "endereco": "Avenida São Francisco de Assis, 260, Cidade Universitária", "localizacao": "Coordenada do campus da USF, aproximada"}, "geometry": {"type": "Point", "coordinates": [-46.534731, -22.978272]}}]};
